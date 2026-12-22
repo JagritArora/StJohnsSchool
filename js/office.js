@@ -158,7 +158,7 @@
   const form = S.$("#nt-form");
   if (!form || !editor) return;
   const LV_HINT = { high: "Pinned on the parent's Home, and sent by SMS as well as in the app.", medium: "In the app and on WhatsApp.", low: "In the app only, no alert." };
-  const aud = { level: "medium", staff: false, cls: new Set(), sec: new Set(), gender: "" };
+  const aud = { level: "medium", staff: false, some: false, cls: new Set(), sec: new Set(), gender: "" };
   const secsFor = () => { const cs = aud.cls.size ? [...aud.cls] : CLS; return ["A", "B", "C"].filter((s) => cs.some((c) => S.SECTIONS[c].includes(s))); };
   const seg = (el, v) => el.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.v === v); b.setAttribute("aria-pressed", String(b.dataset.v === v)); });
   S.$("#nt-route").innerHTML = `<option value="">All routes</option>` + S.ROUTES.map((r) => `<option>${r}</option>`).join("");
@@ -171,7 +171,7 @@
     const narrow = [S.$("#nt-bus").value === "bus" ? (S.$("#nt-route").value || "Bus students") : S.$("#nt-bus").value === "own" ? "Own transport" : "", aud.gender ? aud.gender[0].toUpperCase() + aud.gender.slice(1) : ""].filter(Boolean);
     S.$("#nt-more-s").textContent = narrow.join(", ");
     if (narrow.length) S.$("#nt-more").open = true;
-    S.$("#nt-aud").hidden = aud.staff;
+    S.$("#nt-aud").hidden = aud.staff || !aud.some;
     S.$("#nt-lvl-hint").textContent = LV_HINT[aud.level];
     const to = toNow(), n = { to }, fam = S.reach(to);
     S.$("#nt-reach").innerHTML = aud.staff ? `<b>All staff</b><span>Teachers and the office, in the staff app.</span>` : `<b>${fam.toLocaleString("en-IN")} ${fam === 1 ? "family" : "families"}</b><span>${esc(S.audienceText(n))}</span>`;
@@ -180,8 +180,10 @@
     web.disabled = !!priv; if (priv) web.checked = false;
     S.$("#nt-web-hint").textContent = priv ? "Not for notices to a group of families or to staff." : "";
   }
+  const blank = () => { S.$("#nt-date").value = S.iso(S.nextSchoolDay(S.today, 3)); };
+  blank();
   S.$("#nt-lvl").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; aud.level = b.dataset.v; seg(S.$("#nt-lvl"), aud.level); renderForm(); });
-  S.$("#nt-who").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; aud.staff = b.dataset.v === "staff"; seg(S.$("#nt-who"), b.dataset.v); if (!aud.staff) S.$("#nt-web").checked = true; renderForm(); });
+  S.$("#nt-who").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; aud.staff = b.dataset.v === "staff"; aud.some = b.dataset.v === "some"; if (!aud.some) { aud.cls.clear(); aud.sec.clear(); aud.gender = ""; seg(S.$("#nt-gen"), ""); S.$("#nt-bus").value = ""; S.$("#nt-route").value = ""; } seg(S.$("#nt-who"), b.dataset.v); if (!aud.staff) S.$("#nt-web").checked = true; renderForm(); });
   S.$("#nt-gen").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; aud.gender = b.dataset.v; seg(S.$("#nt-gen"), aud.gender); renderForm(); });
   S.$("#nt-cls").addEventListener("click", (ev) => { const b = ev.target.closest("[data-c]"); if (!b) return; const c = b.dataset.c; if (!c) aud.cls.clear(); else aud.cls.has(c) ? aud.cls.delete(c) : aud.cls.add(c); renderForm(); });
   S.$("#nt-sec").addEventListener("click", (ev) => { const b = ev.target.closest("[data-s]"); if (!b) return; const s = b.dataset.s; if (!s) aud.sec.clear(); else aud.sec.has(s) ? aud.sec.delete(s) : aud.sec.add(s); renderForm(); });
@@ -203,7 +205,8 @@
       return;
     }
     S.state.notices.push(nn);
-    S.save(); renderList();
+    S.save(); form.reset(); blank(); aud.level = "medium"; seg(S.$("#nt-lvl"), "medium"); S.$('#nt-who [data-v="parents"]').click(); renderList();
+    { const t = S.$('[data-vt="ntc"] [data-v="sent"]'); if (t) t.click(); }
     S.landed(S.$$("#nt-list .ns-li").find((li) => li.querySelector("b").textContent === title));
     S.toast(aud.staff ? "Sent to all staff" : `Sent to ${fam.toLocaleString("en-IN")} ${fam === 1 ? "family" : "families"} · ${aud.level === "high" ? "app and SMS" : aud.level === "medium" ? "app and WhatsApp" : "app"}`);
   });
@@ -219,7 +222,10 @@
       (!f.cls || S.noticeReachesClass(n, f.cls)) && (!f.sec || (!t(n).staff && (!t(n).sec.length || t(n).sec.includes(f.sec)))) &&
       (!f.cat || (f.cat === "staff" ? t(n).staff : f.cat === "bus" ? t(n).bus === "bus" : f.cat === "own" ? t(n).bus === "own" : t(n).gender === f.cat)));
     S.$("#ns-count").textContent = xs.length === all.length ? `${all.length} notices` : `${xs.length} of ${all.length}`;
-    S.paint(S.$("#nt-list"), xs.map((n) => `<div class="li ns-li lv-${S.levelOf(n)}"><span class="sq ${S.levelOf(n) === "high" ? "red" : n.fresh ? "gold" : ""}">${ICON}</span><div class="t"><b>${esc(n.title)}</b><span>${dLong(n.date)} · ${esc(S.audienceText(n))}${n.web === false || t(n).staff || t(n).bus || t(n).gender ? "" : " · website"}</span></div><div class="end ns-end">${S.levelBadge(n)}<span class="pill">${esc(n.tag)}</span>${S.levelOf(n) === "high" && !t(n).staff && S.ackCount ? (() => { const a = S.ackCount(n); return `<span class="ns-read"${S.tipAttr ? S.tipAttr("Families who tapped \"I've read this\". Sample figures, plus the demo family.", "Read") : ""}>Read by ${a.read.toLocaleString("en-IN")} of ${a.of.toLocaleString("en-IN")}</span>`; })() : ""}</div></div>`).join("") || `<p class="chart-empty">No notices match these filters.</p>`);
+    const row = (n) => `<div class="li ns-li lv-${S.levelOf(n)}"><span class="sq ${S.levelOf(n) === "high" ? "red" : n.fresh ? "gold" : ""}">${ICON}</span><div class="t"><b>${esc(n.title)}</b><span>${dLong(n.date)} · ${esc(S.audienceText(n))}${n.web === false || t(n).staff || t(n).bus || t(n).gender ? "" : " · website"}</span></div><div class="end ns-end">${S.levelBadge(n)}<span class="pill">${esc(n.tag)}</span>${S.levelOf(n) === "high" && !t(n).staff && S.ackCount ? (() => { const a = S.ackCount(n); return `<span class="ns-read"${S.tipAttr ? S.tipAttr("Families who tapped \"I've read this\". Sample figures, plus the demo family.", "Read") : ""}>Read by ${a.read.toLocaleString("en-IN")} of ${a.of.toLocaleString("en-IN")}</span>`; })() : ""}</div></div>`;
+    // What is still ahead first; the earlier ones in a row that opens.
+    const any = f.lv || f.cls || f.sec || f.cat, old = any ? [] : xs.filter((n) => n.date < S.todayKey && !n.fresh), now = xs.filter((n) => !old.includes(n)), was = !!S.$("#nt-list details[open]");
+    S.paint(S.$("#nt-list"), (now.map(row).join("") || `<p class="chart-empty">${any ? "No notices match." : "Nothing coming up."}</p>`) + (old.length ? `<details class="hw-old"${was ? " open" : ""}><summary>Earlier notices (${old.length})</summary>${old.map(row).join("")}</details>` : ""));
   }
   S.renderNotices = renderList;
   S.$("#ns-lv").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (!b) return; f.lv = b.dataset.v; seg(S.$("#ns-lv"), f.lv); renderList(); });

@@ -19,7 +19,11 @@
   const SHORT = { Mathematics: "Maths", "Applied Mathematics": "Applied Maths", "Social Science": "Social Sc.", "Information Technology": "IT", "Business Studies": "Business St.", "Physical Education": "PE" };
   const sh = (x) => SHORT[x] || x;
   const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const ui = { t: null, tab: "teachers", busy: false, prog: 0 };
+  const ui = { t: null, tab: "teachers", busy: false, prog: 0, k: "IX-A", one: false };
+  // Rows that open in place, kept open while the page redraws.
+  const opened = { teach: true };
+  const fold = (id, t, sub, body) => `<details class="fold" data-pf="${id}"${opened[id] ? " open" : ""}><summary><b>${t}</b><span>${sub}</span></summary><div>${body}</div></details>`;
+  document.addEventListener("toggle", (e) => { const k = e.target.dataset && e.target.dataset.pf; if (k) opened[k] = e.target.open; }, true);
 
   // ---------- The plan in use, and the draft ----------
   const copy = (ts) => ts.map((t) => ({ id: t.id, name: t.name, subject: t.subject, teach: Object.assign({}, t.teach), classOf: t.classOf || null }));
@@ -143,7 +147,7 @@
   function bar() {
     const ch = changes(), pr = problems(), b = built(), el = $("#pl-bar");
     if (!ch.length) { const pub = P().pub;
-      S.paint(el, `<div class="tts-msg good pl-strip"><b>The plan in use is live for everyone.</b><span>${pub ? `Last published by ${esc(pub.by)}${P().log && P().log[0] ? ", " + esc(P().log[0].at) : ""}.` : "The school's plan for 2026–27."} Changes to who teaches what wait here until you publish them; responsibilities and pages save at once.</span></div>`); return; }
+      S.paint(el, `<div class="tts-msg good pl-strip"><b>Everyone is on this plan.</b><span>${pub ? `Last published by ${esc(pub.by)}${P().log && P().log[0] ? ", " + esc(P().log[0].at) : ""}.` : "The school's plan for 2026–27."} If you move a class, nobody sees it until you publish.</span></div>`); return; }
     const n = `${ch.length} change${ch.length === 1 ? "" : "s"}`;
     if (pr.length) S.paint(el, `<div class="tts-msg bad pl-strip"><b>${n}, not published.</b><span>${pr.length} thing${pr.length === 1 ? "" : "s"} to settle first: ${esc(pr.slice(0, 2).map((p) => p.text).join("; "))}${pr.length > 2 ? "…" : ""}.</span><button type="button" class="link-btn" data-pl-tab="changes">See all</button></div>`);
     else if (ui.busy) S.paint(el, `<div class="tts-msg pick pl-strip"><b>Building the timetable…</b><span>Checking every teacher, class and lab, period by period.</span></div>`);
@@ -157,7 +161,7 @@
     if (!ui.t || !byId(ts, ui.t)) ui.t = sorted(ts)[0].id;
     const list = sorted(ts).map((t) => { const n = L[t.id], ks = teachList(t), ct = t.id === NEHA ? "VII-B" : t.classOf;
       return `<button type="button" class="pl-ti${t.id === ui.t ? " on" : ""}" data-pl-t="${t.id}" aria-pressed="${t.id === ui.t}">${avatar(t)}<span class="pl-tt"><b>${esc(t.name)}${ch.has(t.id) ? `<i class="pl-dot" title="Changed in the draft"></i>` : ""}</b><small>${esc(sh(t.subject))} · ${ks.length} class${ks.length === 1 ? "" : "es"}${ct ? ` · class teacher ${esc(secName(ct))}` : ""}</small></span><span class="pl-tl${isOut(n) ? " out" : ""}"><em>${n}</em>${meter(n)}</span></button>`; }).join("");
-    S.paint($("#pl-teachers"), `<div class="pl-two"><div class="card tts-card pl-list"><div class="card-h"><h2>Teachers</h2><span class="right muted">periods a week</span></div>${list}</div><div class="pl-det">${detail(byId(ts, ui.t), ts, L)}</div></div>`);
+    S.paint($("#pl-teachers"), `<div class="pl-two${ui.one ? " one" : ""}"><div class="card tts-card pl-list"><div class="card-h"><h2>Teachers</h2><span class="right muted">periods a week</span></div>${list}</div><div class="pl-det">${detail(byId(ts, ui.t), ts, L)}</div></div>`);
   }
   function detail(t, ts, L) {
     const n = L[t.id], was = liveLoads()[t.id], ro = S.rolesOf(t.id), neha = t.id === NEHA;
@@ -171,25 +175,35 @@
     const take = `<label class="pl-sel pl-take"><span class="sr-only">Take on a class</span><select data-pl-take="${t.id}"><option value="">Take on a class…</option>${offer.map((c) => `<option value="${c.k}|${esc(c.x)}">${esc(secName(c.k))} ${esc(c.x)} · ${TT.weekOf(c.k)[c.x]} a week${c.o ? ` · now ${esc(hon(c.o.name))}` : ""}</option>`).join("")}</select></label>`;
     const ctOpts = Object.keys(t.teach).map((k) => { const o = ts.find((x) => x.classOf === k && x.id !== t.id); return `<option value="${k}"${t.classOf === k ? " selected" : ""}>${esc(secName(k))}${o ? ` · now ${esc(hon(o.name))}` : ""}</option>`; }).join("");
     const ct = neha ? `<span class="pl-fix">VII-B · its week is fixed</span>` : `<label class="pl-sel"><span class="sr-only">Class teacher of</span><select data-pl-ct="${t.id}"><option value="">Not a class teacher</option>${ctOpts}</select></label>`;
-    const head = `<div class="card tts-card pl-head"><div class="pl-hh">${avatar(t)}<div><h2>${esc(t.name)}</h2><span class="muted">${esc(t.subject)} · ${esc(t.id)}</span></div><a class="btn btn-ghost btn-sm pl-peek" href="staff.html?id=${encodeURIComponent(t.id)}&peek=1" target="_blank" rel="noopener">${ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}See their view</a></div>
+    const head = `<button type="button" class="link-btn pl-all" data-pl-all>‹ All teachers</button><div class="card tts-card pl-head"><div class="pl-hh">${avatar(t)}<div><h2>${esc(t.name)}</h2><span class="muted">${esc(t.subject)} · ${esc(t.id)}</span></div><a class="btn btn-ghost btn-sm pl-peek" href="staff.html?id=${encodeURIComponent(t.id)}&peek=1" target="_blank" rel="noopener">${ic('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}See their view</a></div>
       <div class="pl-facts"><div><span>Periods a week</span><b class="${isOut(n) ? "bad" : ""}">${n}${was !== n ? `<small> was ${was}</small>` : ""}</b>${meter(n)}<small>${loadNote(n)}</small></div><div><span>Class teacher of</span>${ct}</div></div></div>`;
-    const teach = `<div class="card tts-card"><div class="card-h"><h2>Teaches</h2><span class="right muted">Library and Value Education top up a light week</span></div>
-      <table class="tts-dt pl-tt"><thead><tr><th scope="col">Class</th><th scope="col">Subject</th><th scope="col" class="pl-n">A week</th><th scope="col"><span class="sr-only">Hand over</span></th></tr></thead><tbody>${neha ? `<tr class="fix"><th scope="row"><b>VII-B</b></th><td>Mathematics</td><td class="pl-n">8</td><td><span class="pl-fix">Fixed week</span></td></tr>` : ""}${rows || `<tr><td colspan="4" class="muted">No classes yet.</td></tr>`}</tbody></table>${take}</div>`;
-    const duties = `<div class="card tts-card"><div class="card-h"><h2>Responsibilities</h2><span class="right muted">saved at once</span></div>
-      <div class="pl-chk">${S.DUTY_LIST.map((d) => `<label class="check sm"><input type="checkbox" data-pl-duty="${t.id}|${esc(d)}"${ro.duties.includes(d) ? " checked" : ""} /> ${esc(d)}</label>`).join("")}${ro.duties.filter((d) => !S.DUTY_LIST.includes(d)).map((d) => `<label class="check sm"><input type="checkbox" data-pl-duty="${t.id}|${esc(d)}" checked /> ${esc(d)}</label>`).join("")}</div>
+    const nk = Object.keys(t.teach).length + (neha ? 1 : 0);
+    const teach = fold("teach", "Classes they teach", `${nk} class${nk === 1 ? "" : "es"} · hand one over, or give them another`, `<table class="tts-dt pl-tt"><thead><tr><th scope="col">Class</th><th scope="col">Subject</th><th scope="col" class="pl-n">A week</th><th scope="col"><span class="sr-only">Hand over</span></th></tr></thead><tbody>${neha ? `<tr class="fix"><th scope="row"><b>VII-B</b></th><td>Mathematics</td><td class="pl-n">8</td><td><span class="pl-fix">Fixed week</span></td></tr>` : ""}${rows || `<tr><td colspan="4" class="muted">No classes yet.</td></tr>`}</tbody></table>${take}<p class="muted pl-note">Library and Value Education top up a light week.</p>`);
+    const duties = fold("duty", "Responsibilities", ro.duties.length ? ro.duties.map(esc).join(", ") : "None given yet", `<div class="pl-chk">${S.DUTY_LIST.map((d) => `<label class="check sm"><input type="checkbox" data-pl-duty="${t.id}|${esc(d)}"${ro.duties.includes(d) ? " checked" : ""} /> ${esc(d)}</label>`).join("")}${ro.duties.filter((d) => !S.DUTY_LIST.includes(d)).map((d) => `<label class="check sm"><input type="checkbox" data-pl-duty="${t.id}|${esc(d)}" checked /> ${esc(d)}</label>`).join("")}</div>
       <form class="pl-add" data-pl-addf="${t.id}"><input class="input" name="d" maxlength="40" autocomplete="off" placeholder="Another responsibility, e.g. Science fair" aria-label="Another responsibility" /><button class="btn btn-ghost btn-sm" type="submit">Add</button></form>
       <div class="pl-chk pl-sw"><label class="check sm"><input type="checkbox" data-pl-flag="${t.id}|inv"${ro.inv ? " checked" : ""} /> Takes invigilation duty</label><label class="check sm"><input type="checkbox" data-pl-flag="${t.id}|cover"${ro.cover ? " checked" : ""} /> Takes cover periods</label></div>
-      <p class="muted pl-note">Exam duty and cover only suggest teachers who take them.</p></div>`;
-    const pages = `<div class="card tts-card"><div class="card-h"><h2>Pages they see</h2><span class="right muted">${S.TEACHER_PAGES.length - ro.hide.length} of ${S.TEACHER_PAGES.length}</span></div>
-      <div class="pl-chk">${S.TEACHER_PAGES.map(([v, l]) => `<label class="check sm"><input type="checkbox" data-pl-page="${t.id}|${v}"${ro.hide.includes(v) ? "" : " checked"} /> ${esc(l)}</label>`).join("")}</div>
-      <p class="muted pl-note">Home, My timetable and ${t.classOf || neha ? "My class" : "My sections"} always show${t.classOf || neha ? ", and Attendance, as a class teacher" : ""}.</p></div>`;
-    return head + teach + duties + pages;
+      <p class="muted pl-note">Exam duty and cover only suggest teachers who take them.</p>`);
+    const pages = fold("pages", "Pages they see", `${S.TEACHER_PAGES.length - ro.hide.length} of ${S.TEACHER_PAGES.length}`, `<div class="pl-chk">${S.TEACHER_PAGES.map(([v, l]) => `<label class="check sm"><input type="checkbox" data-pl-page="${t.id}|${v}"${ro.hide.includes(v) ? "" : " checked"} /> ${esc(l)}</label>`).join("")}</div>
+      <p class="muted pl-note">Home, My timetable and ${t.classOf || neha ? "My class" : "My sections"} always show${t.classOf || neha ? ", and Attendance, as a class teacher" : ""}.</p>`);
+    return head + `<div class="folds">${teach}${duties}${pages}</div>`;
   }
 
   // ---------- Classes: who teaches what, section by section ----------
   const GROUPS = [["Classes VI to VIII", (k) => TT.weekOf(k) === TT.MID], ["Classes IX and X", (k) => TT.weekOf(k) === TT.SEC], ["XI and XII · Science", (k) => TT.weekOf(k) === TT.SCI], ["XI and XII · Commerce", (k) => TT.weekOf(k) === TT.COM]];
   function drawClasses() {
     const ts = work(), a = live(), L = loads(ts), all = sorted(ts);
+    // On a phone, one class at a time: each subject, and who takes it.
+    if (S.narrow()) {
+      if (!SECS.includes(ui.k)) ui.k = SECS[0];
+      const k = ui.k, ct = ts.find((t) => t.classOf === k), cto = a.find((t) => t.classOf === k), tch = ts.filter((t) => t.teach[k] && t.id !== NEHA);
+      const row = (l, sub, chg, none, sel) => `<label class="pl-r${chg ? " chg" : ""}${none ? " none" : ""}"><span><b>${l}</b><small>${sub}${chg ? " · changed" : ""}</small></span>${sel}</label>`;
+      S.paint($("#pl-classes"), `<div class="sv-pickers one"><label><span>Class</span><select class="input" data-pl-k>${SECS.map((x) => `<option value="${x}"${x === k ? " selected" : ""}>${esc(secName(x))}</option>`).join("")}</select></label></div>
+        <div class="card pl-rs">${row("Class teacher", "One of the teachers below", (ct && ct.id) !== (cto && cto.id), !ct, `<select data-pl-cts="${k}">${ct ? "" : `<option value="" selected>Pick one…</option>`}${tch.map((t) => `<option value="${t.id}"${ct && ct.id === t.id ? " selected" : ""}>${esc(hon(t.name))}</option>`).join("")}</select>`)}
+        ${TT.subjectsOf(k).map((x) => { const o = ownerOf(ts, k, x), w = ownerOf(a, k, x);
+          return row(esc(x), `${TT.weekOf(k)[x]} a week`, (o && o.id) !== (w && w.id), !o, `<select data-pl-cell="${k}|${esc(x)}">${o ? "" : `<option value="" selected>Nobody</option>`}${all.map((t) => { const busy = t.teach[k] && t.teach[k] !== x; return `<option value="${t.id}"${o && o.id === t.id ? " selected" : ""}${busy ? " disabled" : ""}>${esc(hon(t.name))}${o && o.id === t.id ? "" : busy ? ` · teaches ${esc(sh(t.teach[k]))} here` : ` · ${esc(sh(t.subject))} · ${L[t.id]}`}</option>`; }).join("")}</select>`); }).join("")}</div>
+        <p class="muted pl-note">The number beside a name is their periods a week now. Games, Art, Music, Library and Value Education are shared out on their own. VII-B keeps its own fixed week.</p>`);
+      return;
+    }
     const cards = GROUPS.map(([h, f]) => {
       const ks = SECS.filter(f), subs = TT.subjectsOf(ks[0]);
       const rows = ks.map((k) => {
@@ -201,7 +215,7 @@
       }).join("");
       return `<div class="card tts-card"><div class="card-h"><h2>${h}</h2><span class="right muted">${ks.map(secName).join(", ")}</span></div><div class="tts-scroll"><table class="pl-mx"><thead><tr><th scope="col">Class</th><th scope="col">Class teacher</th>${subs.map((x) => `<th scope="col">${esc(sh(x))}<small>${TT.weekOf(ks[0])[x]} a week</small></th>`).join("")}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
     }).join("");
-    S.paint($("#pl-classes"), `<p class="muted pl-lead">Pick a teacher in any box to hand them that class. Each name shows their periods a week now; a changed box is marked until you publish. Games, Art, Music, Library and Value Education are shared out on their own. VII-B keeps its own fixed week.</p><div class="pl-grid">${cards}</div>`);
+    S.paint($("#pl-classes"), `<p class="muted pl-lead">Pick a teacher in any box to hand them that class. The number beside a name is their periods a week.</p><div class="pl-grid">${cards}</div><p class="muted pl-note">A changed box stays marked until you publish. Games, Art, Music, Library and Value Education are shared out on their own. VII-B keeps its own fixed week.</p>`);
   }
 
   // ---------- Responsibilities: the whole staff at once ----------
@@ -213,10 +227,10 @@
         <td class="pl-c"><input type="checkbox" data-pl-flag="${t.id}|inv"${ro.inv ? " checked" : ""} aria-label="${esc(t.name)} takes invigilation duty" /></td><td class="pl-c"><input type="checkbox" data-pl-flag="${t.id}|cover"${ro.cover ? " checked" : ""} aria-label="${esc(t.name)} takes cover periods" /></td>
         <td class="pl-c"><button type="button" class="link-btn" data-pl-open="${t.id}" data-pl-sub="pages">${S.TEACHER_PAGES.length - ro.hide.length} of ${S.TEACHER_PAGES.length}</button></td></tr>`; }).join("");
     const by = [...new Set([...S.DUTY_LIST, ...ts.flatMap((t) => S.rolesOf(t.id).duties)])].map((d) => [d, ts.filter((t) => S.rolesOf(t.id).duties.includes(d))]);
-    const side = `<div class="card tts-card tts-side"><div class="card-h"><h2>By responsibility</h2></div>${by.map(([d, xs]) => `<div class="tts-pt pl-by"><span><b>${esc(d)}</b><small>${xs.length ? xs.map((t) => esc(hon(t.name))).join(", ") : "Nobody yet"}</small></span><em>${xs.length || "–"}</em></div>`).join("")}
+    const side = `<div class="folds">${fold("by", "By responsibility", "Who does what, and who is not on exam duty or cover", `<div class="tts-side">${by.map(([d, xs]) => `<div class="tts-pt pl-by"><span><b>${esc(d)}</b><small>${xs.length ? xs.map((t) => esc(hon(t.name))).join(", ") : "Nobody yet"}</small></span><em>${xs.length || "–"}</em></div>`).join("")}
       <div class="tts-pt pl-by"><span><b>Not on invigilation</b><small>${ts.filter((t) => !S.rolesOf(t.id).inv).map((t) => esc(hon(t.name))).join(", ") || "Everyone takes it"}</small></span><em>${ts.filter((t) => !S.rolesOf(t.id).inv).length || "–"}</em></div>
-      <div class="tts-pt pl-by"><span><b>Not on cover</b><small>${ts.filter((t) => !S.rolesOf(t.id).cover).map((t) => esc(hon(t.name))).join(", ") || "Everyone takes it"}</small></span><em>${ts.filter((t) => !S.rolesOf(t.id).cover).length || "–"}</em></div></div>`;
-    S.paint($("#pl-duties"), `<div class="tts-two"><div class="card tts-card"><div class="card-h"><h2>Every teacher</h2><span class="right muted">saved at once · teachers see it straight away</span></div><div class="tts-scroll"><table class="tts-dt pl-dt"><thead><tr><th scope="col">Teacher</th><th scope="col">Responsibilities</th><th scope="col" class="pl-c">Invigilation</th><th scope="col" class="pl-c">Cover</th><th scope="col" class="pl-c">Pages</th></tr></thead><tbody>${rows}</tbody></table></div></div>${side}</div>`);
+      <div class="tts-pt pl-by"><span><b>Not on cover</b><small>${ts.filter((t) => !S.rolesOf(t.id).cover).map((t) => esc(hon(t.name))).join(", ") || "Everyone takes it"}</small></span><em>${ts.filter((t) => !S.rolesOf(t.id).cover).length || "–"}</em></div></div>`)}</div>`;
+    S.paint($("#pl-duties"), `<div class="tts-dl">${side}<div class="card tts-card"><div class="card-h"><h2>Every teacher</h2><span class="right muted">Saved at once</span></div><div class="tts-scroll"><table class="tts-dt pl-dt"><thead><tr><th scope="col">Teacher</th><th scope="col">Responsibilities</th><th scope="col" class="pl-c">Invigilation</th><th scope="col" class="pl-c">Cover</th><th scope="col" class="pl-c">Pages</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`);
   }
 
   // ---------- Changes: build, check and publish ----------
@@ -267,9 +281,10 @@
   const box = $('[data-view="plan"]');
   document.addEventListener("click", (e) => {
     const b = (q) => e.target.closest(q); let x;
-    if ((x = b("[data-pl-open]"))) { ui.t = x.dataset.plOpen; if (!box.classList.contains("active")) S.go("plan"); tab("teachers"); if (x.dataset.plSub === "pages") requestAnimationFrame(() => { const c = [...document.querySelectorAll(".pl-det .card-h h2")].find((h) => h.textContent === "Pages they see"); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }); return; }
+    if ((x = b("[data-pl-open]"))) { ui.t = x.dataset.plOpen; ui.one = true; if (x.dataset.plSub === "pages") opened.pages = true; if (!box.classList.contains("active")) S.go("plan"); tab("teachers"); if (x.dataset.plSub === "pages") requestAnimationFrame(() => { const c = document.querySelector('.pl-det [data-pf="pages"]'); if (c) c.scrollIntoView({ behavior: "smooth", block: "center" }); }); return; }
     if (!e.target.closest('[data-view="plan"]')) return;
-    if ((x = b("[data-pl-t]"))) { ui.t = x.dataset.plT; drawTeachers(); if (S.narrow && S.narrow()) $(".pl-det").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
+    if ((x = b("[data-pl-t]"))) { ui.t = x.dataset.plT; ui.one = true; drawTeachers(); if (innerWidth <= 1100) scrollTo(0, 0); return; }
+    if (b("[data-pl-all]")) { ui.one = false; drawTeachers(); const li = $(".pl-ti.on"); if (li) li.scrollIntoView({ block: "center" }); return; }
     if ((x = b("[data-pl-tab]"))) { tab(x.dataset.plTab); return; }
     if (b("[data-pl-build]")) { tab("changes"); build(); return; }
     if (b("[data-pl-pub]")) { publish(); return; }
@@ -279,6 +294,7 @@
   document.addEventListener("change", (e) => {
     const t = e.target; if (!t.closest || !t.closest('[data-view="plan"]')) return;
     const d = t.dataset;
+    if (d.plK !== undefined) { ui.k = t.value; drawClasses(); return; }
     if (d.plHand && t.value) { const [k, x] = d.plHand.split("|"); hand(k, x, t.value); draw(); return; }
     if (d.plTake && t.value) { const [k, x] = t.value.split("|"); hand(k, x, d.plTake); draw(); return; }
     if (d.plCell && t.value) { const [k, x] = d.plCell.split("|"); hand(k, x, t.value); draw(); return; }
@@ -296,6 +312,7 @@
   });
   document.addEventListener("click", (e) => { if (e.target.closest('[data-vt="pl"] button')) requestAnimationFrame(draw); });
   document.addEventListener("sjs:sync", () => { if (!ui.busy) draw(); });
+  document.addEventListener("sjs:redraw", () => { if (!ui.busy) draw(); });
   document.addEventListener("sjs:view", (e) => { if (e.detail === "plan") draw(); });
   draw();
   // After publishing, the page reloads with the new plan; say what happened.

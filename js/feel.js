@@ -117,6 +117,7 @@
   function mountWeek() {
     const v = $(`[data-view="${HOME}"]`); if (!v) return;
     const hero = $(".hub-top.hero", v); if (!hero) return;
+    if ($("#sv-next", v)) { if (S.comingUp) S.comingUp(); return; } // the simple home lists what is coming up instead
     let w = $(".wk", v); const html = weekHTML();
     if (w) w.outerHTML = html; else hero.insertAdjacentHTML("afterend", html);
   }

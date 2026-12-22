@@ -16,7 +16,7 @@
   S.PHASE = phase;
   S.PHASES = {
     start: { label: "New session", when: "First week of April", short: "April" },
-    mid: { label: "Mid-session", when: "October, after the half-yearly", short: "October" },
+    mid: { label: "Mid-session", when: "Today, in the middle of the year", short: "today" },
     end: { label: "End of session", when: "Results day in March", short: "March" }
   };
   S.setPhase = (p) => { try { localStorage.setItem("sjs-phase", p); } catch (e) {} location.reload(); };
@@ -166,6 +166,19 @@
   // ---- Shared, mutable state --------------------------------------------
   // Each stage of the session keeps its own demo records; the website's
   // settings and photos are shared by all three.
+  // Mid-session follows the real date, so once October's notices have passed the school has
+  // new ones: the next parent-teacher meeting, and the next holiday or break.
+  const rolling = () => {
+    const t = midToday, out = [], long = (d) => fmt(d, { weekday: "long", day: "numeric", month: "long" });
+    if (iso(t) <= "2026-10-31") return out;
+    let s = addDays(t, 10); while (s.getDay() !== 6 || !isSchoolDay(s)) s = addDays(s, 1);
+    out.push({ id: "rp", title: "Parent–Teacher Meeting", text: `PTM for every class on ${long(s)}, 9:00 AM to 12:30 PM. Choose a time with each teacher in the app.`, date: iso(s), tag: "PTM", level: "high" });
+    const h = Object.keys(HOLIDAYS).filter((k) => k > iso(t) && k <= iso(addDays(t, 45))).sort(), done = new Set();
+    h.forEach((k) => { const n = HOLIDAYS[k]; if (done.has(n)) return; done.add(n);
+      const to = h.filter((x) => HOLIDAYS[x] === n).pop(), back = nextSchoolDay(new Date(to + "T00:00"), 1);
+      out.push({ id: "rh-" + k, title: n, text: to === k ? `School is closed on ${long(k)} for ${n}. It opens again on ${long(back)}.` : `School is closed from ${long(k)} to ${long(to)}. It opens again on ${long(back)}.`, date: k, tag: "Holiday", level: "medium" }); });
+    return out;
+  };
   const seed = (p = phase) => {
     const t = p === phase ? today : midToday, nd = (n) => iso(nextSchoolDay(t, n));
     const base = {
@@ -252,7 +265,8 @@
         { id: "n5", title: "Route 14: earlier pick-up", text: "From Monday, 26 October, the Route 14 bus reaches Sector 9 at 7:05 AM, ten minutes earlier, while the road at Sector 8 market is repaired.", date: "2026-10-26", tag: "Notice", level: "medium", to: { bus: "bus", route: "Route 14" }, web: false },
         { id: "n6", title: "Cricket trials, under-14 boys", text: "Trials for the school's under-14 cricket team on Wednesday, 28 October, after school on the main ground. Bring whites and sports shoes.", date: "2026-10-28", tag: "Event", level: "low", to: { cls: ["VI", "VII", "VIII"], gender: "boys" }, web: false },
         { id: "n7", title: "Basketball trials, senior girls", text: "Trials for the girls' basketball team on Thursday, 29 October, after school on the court. Open to Classes IX to XII.", date: "2026-10-29", tag: "Event", level: "low", to: { cls: ["IX", "X", "XI", "XII"], gender: "girls" }, web: false },
-        { id: "n8", title: "Practical files for the board exam", text: "Science practical files must be complete and signed by Friday, 20 November. Labs are open after school on Tuesdays and Thursdays.", date: "2026-11-20", tag: "Exam", level: "high", to: { cls: ["X", "XII"] }, web: false }
+        { id: "n8", title: "Practical files for the board exam", text: "Science practical files must be complete and signed by Friday, 20 November. Labs are open after school on Tuesdays and Thursdays.", date: "2026-11-20", tag: "Exam", level: "high", to: { cls: ["X", "XII"] }, web: false },
+        ...rolling()
       ],
       enquiries: [
         { child: "Myra Aggarwal", cls: "Nursery", parent: "Kunal Aggarwal", phone: "98xxxxxx41", at: "2026-10-16", status: "Visit booked" },
@@ -264,8 +278,9 @@
       fees: [
         { q: "Q1 · Apr–Jun", amount: 14850, due: "2026-04-10", paid: "2026-04-06" },
         { q: "Q2 · Jul–Sep", amount: 14850, due: "2026-07-10", paid: "2026-07-08" },
-        { q: "Q3 · Oct–Dec", amount: 14850, due: iso(addDays(t, 12)), paid: null },
-        { q: "Q4 · Jan–Mar", amount: 14850, due: "2027-01-10", paid: null }
+        // One instalment is always open in mid-session: Q3 through autumn, Q4 from mid-November on.
+        ...(iso(t) < "2026-11-15" ? [{ q: "Q3 · Oct–Dec", amount: 14850, due: iso(addDays(t, 12)), paid: null }, { q: "Q4 · Jan–Mar", amount: 14850, due: "2027-01-10", paid: null }]
+          : [{ q: "Q3 · Oct–Dec", amount: 14850, due: "2026-10-31", paid: "2026-10-27" }, { q: "Q4 · Jan–Mar", amount: 14850, due: iso(t) > "2027-01-04" ? iso(addDays(t, 6)) : "2027-01-10", paid: null }])
       ]
     });
   };
@@ -336,7 +351,19 @@
     if (!st.entries) { st.entries = {}; if (st.ut2 && Object.keys(st.ut2).length) st.entries.Mathematics = { marks: st.ut2, published: !!st.ut2Published }; }
     ["secs", "threads", "kidFees", "checks"].forEach((k) => (st[k] = st[k] || {}));
     if (!st.readNotes) st.readNotes = [];
+    if (phase === "mid") freshen(st);
     return st;
+  };
+  // Records kept from an earlier visit: the sample homework, fees and notices move up to today,
+  // so a returning visitor doesn't find a page of overdue work. Anything they added stays.
+  const freshen = (st) => {
+    const now = iso(midToday); if (st.day === now) return; st.day = now;
+    const roll = (list) => (list || []).forEach((h, i) => { if (/^(h\d|.+-h\d)$/.test(h.id) && h.due < now) { h.due = iso(nextSchoolDay(midToday, [1, 3, 2][i % 3])); if (i < 2) h.done = false; } });
+    roll(st.homework); Object.values(st.secs || {}).forEach((x) => roll(x.homework));
+    const f = seed("mid").fees; if ((st.fees || []).some((x) => !x.paid && x.due < now) || !(st.fees || []).some((x) => !x.paid)) st.fees = f;
+    Object.entries(st.kidFees || {}).forEach(([k, xs]) => { if (xs.some((x) => !x.paid && x.due < now)) st.kidFees[k] = f.map((x, i) => Object.assign({}, x, { amount: (xs[i] || x).amount })); });
+    st.notices = (st.notices || []).filter((n) => !/^r[ph]/.test(n.id) || n.date < now);
+    st.notices.push(...rolling().filter((n) => !st.notices.some((x) => x.id === n.id)));
   };
   const load = () => {
     const main = read(KEY);

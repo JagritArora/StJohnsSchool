@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="css/ease.css?v=9" />
 </head>
 <body class="app drv">
-<div class="proto-bar" id="proto"><b>Prototype</b> · Driver view.</div>
+<div class="proto-bar" id="proto"><b>Demo</b> · Driver view.</div>
 <div class="app-shell">
   <header class="pbar">
     <a class="pbar-brand" href="#" aria-label="St. John's School"><img src="assets/crest.svg" alt="" width="34" height="34" /><span><b>St. John&#x27;s School</b><small>Bus driver</small></span></a>
@@ -36,9 +36,9 @@
     </section>
   </main>
 </div>
-<script src="js/data.js?v=16"></script>
+<script src="js/data.js?v=17"></script>
 <script src="js/ttplan.js?v=2"></script>
-<script src="js/classes.js?v=16"></script>
+<script src="js/classes.js?v=17"></script>
 <script src="js/common.js?v=17"></script>
 <script src="js/bus.js?v=5"></script>
 <script>
@@ -57,7 +57,7 @@
   let r = S.routeOfDriver(id), trip, live;
   if (!r) { $("#trip").innerHTML = `<h1 class="drv-h">No route yet</h1><p class="muted">The school office hasn't given you a route. Once they do, it shows here.</p>`; document.querySelectorAll(".drv-main > section:not(#trip)").forEach((x) => x.remove()); return; }
   const rider = S.ridersOf(r)[0];
-  $("#proto").innerHTML = `<b>Prototype</b> · Driver view. Each stop you mark reaches parent pages open in this browser.` + (rider ? ` <a href="parent.html?kid=${rider.key}" target="_blank">Open ${esc(S.kid(rider.key).first)}'s parent view in a new tab</a>` : "");
+  $("#proto").innerHTML = `<b>Demo</b> · Driver view. Each stop you mark reaches parent pages open in this browser.` + (rider ? ` <a href="parent.html?kid=${rider.key}" target="_blank">Open ${esc(S.kid(rider.key).first)}'s parent page</a>` : "");
   const mine = () => { const v = S.busLive(r.id); return v && v.by === id && !v.ended ? v : null; };
   live = mine(); trip = live ? live.trip : S.tripNow(r);
   const list = () => S.tripStops(r, trip);
@@ -118,8 +118,8 @@
 <script src="js/select.js?v=4"></script>
 <script src="js/date.js?v=3"></script>
 <script src="js/portal.js?v=1"></script>
-<script src="js/feel.js?v=10"></script>
+<script src="js/feel.js?v=11"></script>
 <script src="js/ease.js?v=7"></script>
-<script src="js/case.js?v=3"></script>
+<script src="js/case.js?v=4"></script>
 </body>
 </html>

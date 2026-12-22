@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="css/talk.css?v=2" />
 <link rel="stylesheet" href="css/tt.css?v=3" />
 <link rel="stylesheet" href="css/plan.css?v=1" />
+<link rel="stylesheet" href="css/easy.css?v=1" />
 <script>
 /* Before the first paint: fade photos in as they load. */
 (function (d) { d.documentElement.classList.add("js");
@@ -45,18 +46,20 @@
 
   <main class="main">
     <!-- TEACHER -->
-    <!-- HOME: the welcome page. The teacher's day as it happens, then one tile per page. "Needs you" is behind the top bar's icon. -->
+    <!-- HOME: the class on now, what is left to do, six big buttons, the small tools, and what is coming up. -->
     <section data-view="home" data-roles="teacher" class="hm">
       <div class="hub">
-        <div class="hub-top hero">
-          <div class="need-tag-row" id="need-tag"></div>
-          <div class="hub-hello"><div><div class="hub-date" id="today-line"></div><h1 id="hello">Good morning, Neha</h1></div></div>
-          <p class="hub-line" id="t-line"></p>
-          <div class="tday" id="t-day"></div>
+        <div class="sv-top">
+          <div class="hub-top hero">
+            <div class="hub-hello"><div><div class="hub-date" id="today-line"></div><h1 id="hello">Good morning, Neha</h1></div></div>
+            <div class="tday" id="t-day"></div>
+          </div>
+          <div id="t-todo"></div>
         </div>
         <div id="t-phase"></div>
-        <div class="hub-sec"><h2>Your pages</h2><div id="t-tiles"></div></div>
-        <div class="hub-sec tc-sec"><h2>Teachers' Corner</h2><div id="t-corner"></div></div>
+        <div id="t-tiles"></div>
+        <div id="t-apps"></div>
+        <div id="sv-next"></div>
       </div>
     </section>
 
@@ -72,26 +75,25 @@
 
     <section data-view="class" data-roles="teacher">
       <div class="topbar"><div><h1 id="tc-h1">My class</h1><div class="sub" id="tc-sub">How the class is doing, subject by subject.</div></div></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="tcls" aria-label="Year so far or at a glance"><button data-v="year"><span class="hs-ring dsr" id="rg-tcls-year"><span></span></span><span class="hs-t"><b>Year so far</b><small id="rg-tcls-year-t"></small></span></button><button data-v="glance"><span class="hs-ring" id="rg-tcls-glance"><span></span></span><span class="hs-t"><b>At a glance</b><small id="rg-tcls-glance-t"></small></span></button></div></div>
-      <div class="pm-panes">
-        <div class="vp" data-vp="tcls" data-v="year"><div id="sj"></div></div>
-        <div class="vp" data-vp="tcls" data-v="glance" hidden>
-          <div class="grid g4" id="t-stats" style="margin-bottom:16px"></div>
-          <div class="card x-card"><div class="card-h"><h2 id="tc-x-h">Subject by subject</h2><span class="right muted x-sub" id="tc-x-sub"></span></div><div id="tc-x"></div></div>
-        </div>
+      <div class="sv-pickers" id="tc-pick"></div>
+      <div id="tc-res"></div>
+      <div class="folds">
+        <details class="fold"><summary><b>Every test this year</b><span id="tc-sj-s">In order, with each student's mark</span></summary><div id="sj"></div></details>
+        <details class="fold"><summary><b id="tc-x-h">Subject by subject</b><span id="tc-x-sub"></span></summary><div id="tc-x"></div></details>
+        <details class="fold"><summary><b>The class at a glance</b><span>Attendance, average, leave and messages</span></summary><div class="grid g4" id="t-stats"></div></details>
       </div>
     </section>
 
     <!-- ATTENDANCE -->
     <section data-view="attendance" data-roles="teacher">
-      <div class="topbar"><div><h1 id="att-h1">Attendance · VII-B</h1><div class="sub" id="att-sub">Tap a name to mark absent. Tap again for leave.</div></div>
-        <div class="right"><label class="m-pick"><span class="sr-only">Day</span><select id="att-day" class="input" aria-label="Day to mark or correct"></select></label><button class="btn btn-ghost btn-sm" id="all-present">All present</button><span class="split"><button class="btn btn-primary btn-sm" id="att-save">Submit</button><button class="btn btn-primary btn-sm split-more" id="att-later" type="button" aria-label="Submit later or keep as a draft" aria-haspopup="menu">⋯</button></span></div></div>
-      <div id="att-done" style="margin-bottom:16px"></div>
-      <div class="vt-row ptabs hn-swrap ms4"><div class="seg vt" data-vt="reg" aria-label="Attendance view"><button data-v="today"><span class="hs-ring due" id="rg-reg-today"><span></span></span><span class="hs-t"><b>Mark today</b><small id="rg-reg-today-t"></small></span></button><button data-v="week"><span class="hs-ring dsr" id="rg-reg-week"><span></span></span><span class="hs-t"><b>Last six days</b><small id="rg-reg-week-t"></small></span></button><button data-v="leave"><span class="hs-ring mt" id="rg-reg-leave"><span></span></span><span class="hs-t"><b>Leave requests</b><small id="rg-reg-leave-t"></small></span></button><button data-v="students"><span class="hs-ring" id="rg-reg-students"><span></span></span><span class="hs-t"><b>Students</b><small id="rg-reg-students-t"></small></span></button></div></div>
-      <div class="chips" id="att-count" style="margin:-6px 0 14px"></div>
+      <div class="topbar"><div><h1 id="att-h1">Attendance · VII-B</h1><div class="sub" id="att-sub"></div></div>
+        <div class="right"><button class="btn btn-ghost btn-sm" id="att-later" type="button" aria-haspopup="menu" data-more>Submit later or keep a draft</button></div></div>
+      <div class="vt-row ptabs hn-swrap ms4"><div class="seg vt" data-vt="reg" aria-label="Attendance view"><button data-v="today"><span class="hs-ring due" id="rg-reg-today"><span></span></span><span class="hs-t"><b>Mark</b><small id="rg-reg-today-t"></small></span></button><button data-v="leave"><span class="hs-ring mt" id="rg-reg-leave" data-wait="1"><span></span></span><span class="hs-t"><b>Leave</b><small id="rg-reg-leave-t"></small></span></button><button data-v="students"><span class="hs-ring" id="rg-reg-students"><span></span></span><span class="hs-t"><b>Students</b><small id="rg-reg-students-t"></small></span></button><button data-v="week"><span class="hs-ring dsr" id="rg-reg-week"><span></span></span><span class="hs-t"><b>Past days</b><small id="rg-reg-week-t"></small></span></button></div></div>
       <div class="vp" data-vp="reg" data-v="today">
-        <div class="att-meter" id="att-meter"></div>
+        <div id="att-done"></div>
+        <div class="sv-line att-line"><p id="att-tip">Everyone starts as present. <b>Tap only the students who are away.</b></p><label class="m-pick att-dayp"><span>Day</span><select id="att-day" class="input" aria-label="Day to mark or correct"></select></label></div>
         <div class="att-grid" id="att-grid"></div>
+        <div class="sv-bar"><div class="chips" id="att-count"></div><div class="att-meter" id="att-meter"></div><button class="link-btn" id="all-present" type="button">Clear all</button><button class="btn btn-primary" id="att-save" type="button">Submit</button></div>
       </div>
       <div class="vp" data-vp="reg" data-v="week" hidden><div class="card x-card"><div class="card-h"><h2>The last six school days</h2><span class="right muted x-sub">Share of the class present</span></div><div id="t-att-x"></div></div></div>
       <div class="vp" data-vp="reg" data-v="leave" hidden><div class="card"><div class="card-h"><h2>Leave requests from parents</h2></div><div class="list" id="leaves"></div></div></div>
@@ -112,105 +114,90 @@
     <!-- HOMEWORK -->
     <section data-view="homework" data-roles="teacher">
       <div class="topbar"><div><h1>Homework</h1><div class="sub">Post once — every parent in the class sees it.</div></div></div>
-      <div class="pm-panes">
-      <div class="vp grid g21" data-vp="thw" data-v="hw">
+      <div class="grid g21 hw-g">
         <form class="card" id="hw-form">
           <div class="card-h"><h2>New homework</h2></div>
-          <div class="row2"><div class="field"><label for="hw-cls">Class</label><select id="hw-cls"></select></div><div class="field"><label for="hw-due">Due</label><input type="date" id="hw-due" required /></div></div>
-          <div class="field hw-also" id="hw-also" hidden><label id="hw-also-l">Also post to</label><div class="hw-chips" id="hw-chips" role="group" aria-labelledby="hw-also-l"></div></div>
-          <div class="field"><label for="hw-title">Title</label><input id="hw-title" required placeholder="e.g. Fractions — practice set" /></div>
-          <div class="field"><label id="hw-detail-l">Details</label><div class="rt"><div class="rt-bar" role="toolbar" aria-label="Formatting" aria-controls="hw-detail"><button type="button" data-rt="bold" title="Bold (⌘B)" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-rt="italic" title="Italic (⌘I)" aria-label="Italic" aria-pressed="false"><i>I</i></button><button type="button" data-rt="underline" title="Underline (⌘U)" aria-label="Underline" aria-pressed="false"><u>U</u></button><i class="rt-sep" aria-hidden="true"></i><button type="button" data-rt="insertUnorderedList" title="Bullets" aria-label="Bulleted list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></button><button type="button" data-rt="insertOrderedList" title="Numbers" aria-label="Numbered list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5M3.8 13.2c.4-.9 2.6-.9 2.6.4 0 1-2.6 1.6-2.6 2.9h2.7" stroke-width="1.5"/></svg></button><i class="rt-sep" aria-hidden="true"></i><button type="button" data-rt="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12M12 5l-3 14M15 13l5 5M20 13l-5 5"/></svg></button></div><div class="rt-ed empty" id="hw-detail" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="hw-detail-l" data-ph="What to do, page numbers, what to bring…"></div></div></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-            <button type="button" class="btn btn-ghost" id="hw-ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Fill in from the title</button>
-            <button class="btn btn-primary" type="submit" style="flex:1">Post to parents</button>
-          </div>
+          <div class="row2"><div class="field"><label for="hw-cls">Class</label><select id="hw-cls"></select></div><div class="field"><label for="hw-due">Due date</label><input type="date" id="hw-due" required /></div></div>
+          <div class="field hw-also" id="hw-also" hidden><label id="hw-also-l">Also send to</label><div class="hw-chips" id="hw-chips" role="group" aria-labelledby="hw-also-l"></div></div>
+          <div class="field"><label for="hw-title">What is it?</label><input id="hw-title" required placeholder="e.g. Fractions — practice set" /></div>
+          <div class="field"><div class="lbl-row"><label id="hw-detail-l">What to do</label><button type="button" class="link-btn" id="hw-ai">Write it for me</button></div><div class="rt"><div class="rt-bar" role="toolbar" aria-label="Formatting" aria-controls="hw-detail"><button type="button" data-rt="bold" title="Bold (⌘B)" aria-label="Bold" aria-pressed="false"><b>B</b></button><button type="button" data-rt="italic" title="Italic (⌘I)" aria-label="Italic" aria-pressed="false"><i>I</i></button><button type="button" data-rt="underline" title="Underline (⌘U)" aria-label="Underline" aria-pressed="false"><u>U</u></button><i class="rt-sep" aria-hidden="true"></i><button type="button" data-rt="insertUnorderedList" title="Bullets" aria-label="Bulleted list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><circle cx="5" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg></button><button type="button" data-rt="insertOrderedList" title="Numbers" aria-label="Numbered list" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v5M3.8 13.2c.4-.9 2.6-.9 2.6.4 0 1-2.6 1.6-2.6 2.9h2.7" stroke-width="1.5"/></svg></button><i class="rt-sep" aria-hidden="true"></i><button type="button" data-rt="removeFormat" title="Clear formatting" aria-label="Clear formatting"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12M12 5l-3 14M15 13l5 5M20 13l-5 5"/></svg></button></div><div class="rt-ed empty" id="hw-detail" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="hw-detail-l" data-ph="What to do, page numbers, what to bring…"></div></div></div>
+          <button class="btn btn-primary btn-block" type="submit" id="hw-post">Post to parents</button>
         </form>
         <div class="hw-side"><div class="card"><div class="card-h"><h2>Posted</h2></div><div class="list" id="hw-list"></div></div>
-        <div class="card qp-soon" id="qp-soon"><div class="qp-top"><span class="qp-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 15.5h6M9 19h3"/></svg></span><div><b>Format a question paper</b><span class="pill green">Ready</span></div></div>
-          <p>Upload your Word file and get it back in the school's layout: header, sections, numbering and marks, the same for every teacher. It only formats; your questions stay word for word.</p>
-          <div class="qp-l"><span>Exam paper</span><span>Exam with marks column</span><span>Assignment</span></div>
-          <button type="button" class="btn btn-ghost btn-sm" data-go="corner/paper">Format a paper</button></div></div>
-      </div>
+        <button type="button" class="card sv-link" id="qp-soon" data-go="corner/paper"><span class="sv-fi" style="--c:var(--slate)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h6M9 15.5h6"/></svg></span><span class="sv-dt"><b>Format a question paper</b><span>Upload your Word file, get the school's layout</span></span></button></div>
       </div>
     </section>
 
     <!-- MARKS -->
     <section data-view="marks" data-roles="teacher">
       <div class="topbar"><div><h1 id="m-h1">Marks · Unit Test 2</h1><div class="sub" id="m-sub">Mathematics · VII-B · out of 20</div></div>
-        <div class="right"><label class="m-pick"><span class="sr-only">Section</span><select id="m-sec" class="input" aria-label="Section"></select></label><button class="btn btn-ghost btn-sm" id="rc-all" type="button" hidden>Report cards</button><button class="btn btn-ghost btn-sm" id="fill-sample">Fill sample marks</button><span class="split"><button class="btn btn-primary btn-sm" id="publish">Publish to parents</button><button class="btn btn-primary btn-sm split-more" id="pub-later" type="button" aria-label="Publish later" aria-haspopup="menu">⋯</button></span></div></div>
-      <div class="grid g4" id="m-stats" style="margin-bottom:16px"></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="marks" aria-label="Marks view"><button data-v="entry"><span class="hs-ring due" id="rg-marks-entry"><span></span></span><span class="hs-t"><b>Enter marks</b><small id="rg-marks-entry-t"></small></span></button><button data-v="spread"><span class="hs-ring dsr" id="rg-marks-spread"><span></span></span><span class="hs-t"><b>Spread</b><small id="rg-marks-spread-t"></small></span></button></div></div>
-      <div class="vp" data-vp="marks" data-v="entry"><div class="card"><div class="m-tip tbl-bar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="11" height="14" rx="2"/><path d="M5 7v11a3 3 0 0 0 3 3h8"/></svg><span>Marks in Excel? Paste a column into the first box, or upload the sheet. <kbd>Enter</kbd> moves to the next student. Tap an earlier test's mark to correct it.</span><div class="m-tools"><button type="button" class="m-pass" id="m-pass" aria-haspopup="menu" title="Locked: tap to change the pass mark"></button><div class="m-seg" role="group" aria-label="Show past tests as"><button type="button" data-mview="marks">Marks</button><button type="button" data-mview="pct">%</button></div><button type="button" class="ez-xl" id="m-tpl" title="A sheet with every student's roll and name, ready to fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Template</span></button><button type="button" class="ez-xl" id="m-up" title="Upload marks from Excel or a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14"/></svg><span>Upload</span></button><input type="file" id="m-file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden /></div></div><div class="m-up" id="m-prev" hidden></div><div class="tbl-wrap"><table class="tbl" id="m-tbl"></table></div></div></div>
-      <div class="vp" data-vp="marks" data-v="spread" hidden><div class="card"><div class="card-h"><h2 id="dots-h">Unit Test 2 · every student's mark</h2><span class="right muted" style="font-size:13.5px">One dot per student</span></div><div id="m-dots"></div>
-        <div class="legend"><span><i class="dot" style="background:color-mix(in srgb, var(--royal) 75%, var(--surface))"></i><span id="dots-ok">8 or more</span></span><span><i class="dot" style="background:var(--accent)"></i><span id="dots-low">Below 8 — plan a re-test</span></span><span><i class="dash"></i>Class average</span></div></div></div>
+        <div class="right"><label class="m-pick"><span class="sr-only">Section</span><select id="m-sec" class="input" aria-label="Section"></select></label><button class="btn btn-ghost btn-sm" type="button" id="m-up" data-more>Upload marks from Excel</button><button class="btn btn-ghost btn-sm" type="button" id="m-tpl" data-more>Download the Excel sheet to fill</button><button class="btn btn-ghost btn-sm" id="pub-later" type="button" aria-haspopup="menu" data-more>Publish later</button><button type="button" class="btn btn-ghost btn-sm" id="m-pass" aria-haspopup="menu" data-more></button><button class="btn btn-ghost btn-sm" id="rc-all" type="button" hidden data-more>Report cards</button><button class="btn btn-ghost btn-sm" id="fill-sample" type="button" data-more>Fill sample marks (demo)</button><input type="file" id="m-file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden /></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="marks" aria-label="Marks view"><button data-v="entry"><span class="hs-ring due" id="rg-marks-entry"><span></span></span><span class="hs-t"><b>Enter marks</b><small id="rg-marks-entry-t"></small></span></button><button data-v="spread"><span class="hs-ring dsr" id="rg-marks-spread"><span></span></span><span class="hs-t"><b>How they did</b><small id="rg-marks-spread-t"></small></span></button></div></div>
+      <div class="vp" data-vp="marks" data-v="entry">
+        <div class="card m-card">
+          <div class="m-head"><div><b id="m-n"></b><span id="m-nx"></span></div><div class="m-old"><button type="button" class="link-btn" id="m-past" aria-pressed="false">Show earlier tests</button><div class="m-seg" role="group" aria-label="Show past tests as"><button type="button" data-mview="marks">Marks</button><button type="button" data-mview="pct">%</button></div></div></div>
+          <div class="m-up" id="m-prev" hidden></div>
+          <div class="tbl-wrap"><table class="tbl" id="m-tbl"></table></div>
+        </div>
+        <div class="sv-bar"><p id="m-bar"></p><button class="btn btn-primary" id="publish" type="button">Publish to parents</button></div>
+      </div>
+      <div class="vp" data-vp="marks" data-v="spread" hidden>
+        <div class="grid g4" id="m-stats" style="margin-bottom:16px"></div>
+        <div class="card"><div class="card-h"><h2 id="dots-h">Unit Test 2 · every student's mark</h2><span class="right muted x-sub">One dot per student</span></div><div id="m-dots"></div>
+        <div class="legend"><span><i class="dot" style="background:color-mix(in srgb, var(--royal) 75%, var(--surface))"></i><span id="dots-ok">8 or more</span></span><span><i class="dot" style="background:var(--accent)"></i><span id="dots-low">Below 8 — plan a re-test</span></span><span><i class="dash"></i>Class average</span></div></div>
+      </div>
     </section>
 
     <!-- WRITING HELP: ready-made drafts from each student's records. No AI service, so no running cost. -->
     <section data-view="assist" data-roles="teacher">
       <div class="topbar"><div><h1>Writing help</h1><div class="sub">Ready-made drafts from each student's own marks and attendance. Edit them before anything is saved or sent.</div></div></div>
-      <!-- One drafting tool at a time; quick questions beside them. -->
-      <div class="grid g21">
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="tool" aria-label="What to write"><button data-v="rm"><span class="hs-t"><b>Remarks</b></span></button><button data-v="ps" id="ps-tab"><span class="hs-t"><b>Practice set</b></span></button><button data-v="tr"><span class="hs-t"><b>Note to parents</b></span></button></div></div>
         <div class="card">
-          <div class="card-h"><div class="seg vt" data-vt="tool" aria-label="Drafting tool"><button data-v="rm">Report-card remarks</button><button data-v="ps" id="ps-tab">Practice set</button><button data-v="tr">Note to parents</button></div></div>
           <div class="vp" data-vp="tool" data-v="rm">
             <div class="field" style="margin-top:0"><label for="rm-s">Student</label><select id="rm-s"></select></div>
-            <div class="field"><label for="rm-out">Draft remark (editable)</label><textarea id="rm-out" style="min-height:150px"></textarea></div>
-            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="rm-go">Draft remark</button><button class="btn btn-ghost btn-sm" id="rm-all">Draft all</button><button class="btn btn-ghost btn-sm" id="rm-save">Save to report card</button></div>
+            <div class="field"><label for="rm-out">The remark, ready for you to change</label><textarea id="rm-out" style="min-height:150px"></textarea></div>
+            <div class="sv-acts"><button class="btn btn-primary" id="rm-save">Save to report card</button><button class="btn btn-ghost" id="rm-go">Start again</button><button class="btn btn-ghost" id="rm-all">Draft all</button></div>
           </div>
           <div class="vp" data-vp="tool" data-v="ps" id="ps-card" hidden>
-            <div class="row2" style="margin-top:-16px"><div class="field"><label for="ps-t">Topic</label><select id="ps-t"><option>Integers</option><option>Fractions</option><option>Simple equations</option><option>Triangles</option></select></div><div class="field"><label for="ps-n">Questions</label><select id="ps-n"><option>4</option><option selected>6</option><option>8</option></select></div></div>
+            <div class="row2" ><div class="field" style="margin-top:0"><label for="ps-t">Topic</label><select id="ps-t"><option>Integers</option><option>Fractions</option><option>Simple equations</option><option>Triangles</option></select></div><div class="field" style="margin-top:0"><label for="ps-n">Questions</label><select id="ps-n"><option>4</option><option selected>6</option><option>8</option></select></div></div>
             <ol id="ps-out" style="margin:16px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px"></ol>
-            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="ps-go">Make practice set</button><button class="btn btn-ghost btn-sm" id="ps-send" disabled>Send as homework</button></div>
+            <div class="sv-acts"><button class="btn btn-primary" id="ps-send" disabled>Send as homework</button><button class="btn btn-ghost" id="ps-go">Make new questions</button></div>
           </div>
           <div class="vp" data-vp="tool" data-v="tr" hidden>
             <div class="field" style="margin-top:0"><label for="tr-n">From the school notice</label><select id="tr-n"></select></div>
-            <div class="field"><label for="tr-out" id="tr-lbl">Draft for VII-B parents (editable)</label><textarea id="tr-out" style="min-height:130px"></textarea></div>
-            <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="tr-send" type="button">Send to class parents</button></div>
+            <div class="field"><label for="tr-out" id="tr-lbl"></label><textarea id="tr-out" style="min-height:130px"></textarea></div>
+            <div class="sv-acts"><button class="btn btn-primary" id="tr-send" type="button">Send to class parents</button></div>
           </div>
         </div>
-        <div class="card">
-          <div class="card-h"><span class="ai-tag">Quick questions</span></div>
-          <p class="muted" style="font-size:15px">Questions about your class, in plain words.</p>
-          <div class="ai-qs" style="margin-top:14px">
-            <button class="chip" style="padding:10px 14px" data-ask="Remarks for Kabir">Remarks for Kabir</button>
-            <button class="chip" style="padding:10px 14px" data-ask="Lesson plan on fractions">Lesson plan on fractions</button>
-            <button class="chip" style="padding:10px 14px" data-ask="Class averages and toppers">Class averages and toppers</button>
-          </div>
-        </div>
-      </div>
+      <div class="card sv-askq"><b>Or ask</b><button class="chip" data-ask="Remarks for Kabir">Remarks for Kabir</button><button class="chip" data-ask="Lesson plan on fractions">Lesson plan on fractions</button><button class="chip" data-ask="Class averages and toppers">Class averages and toppers</button></div>
       <div class="card" id="rm-table" style="margin-top:16px" hidden><div class="card-h"><h2 id="rm-h">All remarks · VII-B</h2></div><div class="tbl-wrap"><table class="tbl"><tbody id="rm-rows"></tbody></table></div></div>
     </section>
 
     <!-- TEACHERS' CORNER: what a teacher reaches for while teaching: classroom tools, question paper, staff room, tasks (js/corner.js) -->
     <section data-view="corner" data-roles="teacher">
-      <div class="topbar"><div><h1>Teachers' Corner</h1><div class="sub">Everything for teaching in one place: classroom tools, question papers and tasks. Chats with colleagues are in Messages.</div></div></div>
-      <div class="vt-row ptabs hn-swrap ms3"><div class="seg vt" data-vt="corner" aria-label="In class, question paper or tasks"><button data-v="class"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4"/></svg></span><span class="hs-t"><b>In class</b><small>Name picker, groups, timer</small></span></button><button data-v="paper"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></span><span class="hs-t"><b>Question paper</b><small>Upload, format, download</small></span></button><button data-v="tasks"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4.5" width="14" height="16.5" rx="2.5"/><path d="M9.5 4.5V3.2h5v1.3"/><path d="M8.8 12.6l2.2 2.2 4.4-4.6"/></svg></span><span class="hs-t"><b>Tasks</b><small id="tc-tasks-t">Assign and remind</small></span></button></div></div>
+      <div class="topbar"><div><h1>Class tools</h1><div class="sub">Classroom tools, question papers and tasks.</div></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="corner" aria-label="Which tool"><button data-v="pick"><span class="hs-t"><b>Names</b></span></button><button data-v="groups"><span class="hs-t"><b>Groups</b></span></button><button data-v="timer"><span class="hs-t"><b>Timer</b></span></button><button data-v="paper"><span class="hs-t"><b>Paper</b></span></button><button data-v="tasks"><span class="hs-t"><b>Tasks</b><small id="tc-tasks-t"></small></span></button></div></div>
       <div class="pm-panes">
-        <div class="vp" data-vp="corner" data-v="class">
-          <div class="grid g3 tc-grid">
-            <div class="card tc-card">
+        <div class="vp sv-one" data-vp="corner" data-v="pick"><div class="card tc-card">
               <div class="card-h"><h2>Name picker</h2></div>
               <div class="field" style="margin-top:0"><label for="tc-pk-sec">Class</label><select id="tc-pk-sec"></select></div>
               <div class="tc-pk-out" id="tc-pk-out" aria-live="polite">Tap “Pick a Name”</div>
               <p class="muted tc-note" id="tc-pk-n"></p>
               <div class="tc-row"><button class="btn btn-primary btn-sm" type="button" id="tc-pk-go">Pick a name</button><button class="btn btn-ghost btn-sm" type="button" id="tc-pk-reset">Start again</button></div>
-            </div>
-            <div class="card tc-card">
+            </div></div>
+        <div class="vp" data-vp="corner" data-v="groups" hidden><div class="sv-gp"><div class="card tc-card">
               <div class="card-h"><h2>Student groups</h2></div>
               <div class="field" style="margin-top:0"><label for="tc-gp-sec">Class</label><select id="tc-gp-sec"></select></div>
               <div class="row2"><div class="field"><label for="tc-gp-size">Group size</label><select id="tc-gp-size"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></div><div class="field"><label for="tc-gp-mode">Mix</label><select id="tc-gp-mode"><option value="mixed">Mixed ability</option><option value="random">Random</option></select></div></div>
               <p class="muted tc-note">Mixed ability spreads the latest marks evenly across the groups.</p>
               <div class="tc-row"><button class="btn btn-primary btn-sm" type="button" id="tc-gp-go">Make groups</button></div>
-            </div>
-            <div class="card tc-card tc-tm-card" id="tc-tm-card">
+            </div><div class="card tc-gp-card"><div class="tc-groups" id="tc-gp-out"><p class="muted">The groups show here.</p></div></div></div></div>
+        <div class="vp sv-one" data-vp="corner" data-v="timer" hidden><div class="card tc-card tc-tm-card" id="tc-tm-card">
               <div class="card-h"><h2>Class timer</h2><button class="right icon-btn" type="button" id="tc-tm-full" aria-label="Full screen, for the projector" title="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div>
               <div class="tc-tm" id="tc-tm"><span id="tc-tm-t" aria-live="off">5:00</span></div>
               <div class="tc-presets" role="group" aria-label="Minutes"><button type="button" data-tm="1">1</button><button type="button" data-tm="3">3</button><button type="button" data-tm="5">5</button><button type="button" data-tm="10">10</button><button type="button" data-tm="15">15</button><button type="button" id="tc-tm-add" aria-label="Add a minute">+1</button></div>
               <div class="tc-row"><button class="btn btn-primary btn-sm" type="button" id="tc-tm-go">Start</button><button class="btn btn-ghost btn-sm" type="button" id="tc-tm-reset">Reset</button></div>
-            </div>
-          </div>
-          <div class="card tc-gp-card" style="margin-top:16px"><div class="tc-groups" id="tc-gp-out"><p class="muted">Groups show here.</p></div></div>
-        </div>
+            </div></div>
         <div class="vp" data-vp="corner" data-v="paper" hidden>
           <div class="grid g21">
             <div class="card">
@@ -232,7 +219,7 @@
               <div class="tc-row"><button class="btn btn-primary btn-sm" type="button" id="qp-go" disabled>Download the Word file</button><button class="btn btn-ghost btn-sm" type="button" id="qp-sample">Try a sample</button></div>
             </div>
             <div class="card">
-              <div class="card-h"><h2>Before you download</h2></div>
+              <div class="card-h"><h2>How it works</h2></div>
               <ul class="qp-help">
                 <li>Upload the paper as you wrote it. Numbers, letters and spacing don't need to be tidy.</li>
                 <li>The layout numbers everything itself: questions, options a. b. c. d., parts and sections.</li>
@@ -272,8 +259,8 @@
               <div class="card"><div class="card-h"><h2>For you</h2><span class="right muted" id="tk-mine-n" style="font-size:13.5px"></span></div><div class="list" id="tk-mine"></div></div>
               <div class="card"><div class="card-h"><h2>You assigned</h2></div><div class="list" id="tk-sent"></div></div>
             </div>
-            <form class="card" id="tk-form">
-              <div class="card-h"><h2>Give a task or set a reminder</h2><div class="seg tk-kind" role="group" aria-label="Task or reminder"><button type="button" data-k="task" class="on" aria-pressed="true">Task</button><button type="button" data-k="rem" aria-pressed="false">Reminder</button></div></div>
+            <details class="folds fold tk-new"><summary><b>Give a task or set a reminder</b><span>To a teacher, a group or yourself</span></summary><form id="tk-form">
+              <div class="card-h"><div class="seg tk-kind" role="group" aria-label="Task or reminder"><button type="button" data-k="task" class="on" aria-pressed="true">Task</button><button type="button" data-k="rem" aria-pressed="false">Reminder</button></div></div>
               <div class="tk-fields">
                 <div class="field"><label for="tk-to">To</label><select id="tk-to" required></select></div>
                 <div class="field"><label for="tk-t" id="tk-t-l">Task</label><input id="tk-t" required autocomplete="off" placeholder="e.g. Enter Unit Test 2 marks" /></div>
@@ -281,7 +268,7 @@
                 <div class="field tk-note"><label for="tk-note">Note <span class="muted">(optional)</span></label><textarea id="tk-note" style="min-height:64px"></textarea></div>
               </div>
               <div class="tk-foot"><p class="muted tc-note" id="tk-help">Each teacher ticks it off; you see who has, and can remind the rest in one tap.</p><button class="btn btn-primary btn-sm" type="submit" id="tk-go">Assign the task</button></div>
-            </form>
+            </form></details>
           </div>
         </div>
       </div>
@@ -313,7 +300,7 @@
 
     <!-- STAFF PLAN (academic planner): who teaches what, class teachers, responsibilities, pages each teacher sees (js/plan.js) -->
     <section data-view="plan" data-roles="planner">
-      <div class="topbar"><div><h1>Staff plan</h1><div class="sub">Who teaches which subject in which class, class teachers, each teacher's responsibilities and the pages they see. Teaching changes build a new timetable before anyone sees them.</div></div></div>
+      <div class="topbar"><div><h1>Staff plan</h1><div class="sub">Who teaches what, and what each teacher looks after.</div></div></div>
       <div id="pl-bar"></div>
       <div class="vt-row ptabs hn-swrap ms4"><div class="seg vt" data-vt="pl" aria-label="Teachers, classes, responsibilities or changes"><button data-v="teachers"><span class="hs-ring nt" id="rg-pl-teachers"><span></span></span><span class="hs-t"><b>Teachers</b><small id="rg-pl-teachers-t"></small></span></button><button data-v="classes"><span class="hs-ring rm" id="rg-pl-classes"><span></span></span><span class="hs-t"><b>Classes</b><small id="rg-pl-classes-t"></small></span></button><button data-v="duties"><span class="hs-ring mt" id="rg-pl-duties"><span></span></span><span class="hs-t"><b>Responsibilities</b><small id="rg-pl-duties-t"></small></span></button><button data-v="changes"><span class="hs-ring due" id="rg-pl-changes"><span></span></span><span class="hs-t"><b>Changes</b><small id="rg-pl-changes-t"></small></span></button></div></div>
       <div class="pm-panes" id="pl">
@@ -334,28 +321,29 @@
     <!-- HOME: the welcome page. The school today at a glance, then one tile per page. "Needs you" is behind the top bar's icon. -->
     <section data-view="overview" data-roles="principal admin" class="hm">
       <div class="hub">
-        <div class="hub-top hero">
-          <div class="hub-hello"><div><div class="hub-date" id="p-today-line"></div><h1 id="p-hello">Good morning</h1></div><div class="right"><button class="btn btn-ghost btn-sm" type="button" id="wk-btn" data-only="principal">Weekly summary</button><button class="btn btn-primary btn-sm" data-go="notices">Send a notice</button></div></div>
-          <p class="hub-line" id="p-line"></p>
-          <div class="pulse" id="p-pulse"></div>
-          <details class="hub-fold brief-fold" data-only="principal">
-            <summary><span class="ai-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/></svg>Morning brief</span><span class="hub-fold-1" id="brief-1"></span></summary>
-            <div class="body" id="brief"></div>
-            <p class="muted brief-note">Put together at 9:00 AM from the morning's attendance, enquiries and fee figures. Every number links to a page.</p>
-          </details>
+        <div class="sv-top">
+          <div class="hub-top hero">
+            <div class="hub-hello"><div><div class="hub-date" id="p-today-line"></div><h1 id="p-hello">Good morning</h1></div></div>
+            <div id="p-facts"></div>
+            <div class="sv-acts"><button class="btn btn-primary" data-go="notices">Send a notice</button><button class="btn btn-ghost" type="button" id="wk-btn" data-only="principal">Weekly summary</button></div>
+          </div>
+          <div id="p-todo"></div>
         </div>
-        <div class="hub-sec"><h2>School pages</h2><div id="p-tiles"></div></div>
+        <div id="p-tiles"></div>
+        <div id="p-apps"></div>
+        <div class="folds" data-only="principal"><details class="fold"><summary><b>Morning brief</b><span id="brief-1"></span></summary><div class="body" id="brief"></div><p class="muted brief-note">Put together at 9:00 AM from the morning's attendance, enquiries and fee figures. Every number links to a page.</p></details></div>
+        <div id="sv-next"></div>
       </div>
     </section>
 
     <!-- ATTENDANCE (school): who is in today, class by class -->
     <section data-view="attendance" data-roles="principal admin">
-      <div class="topbar"><div><h1>Attendance</h1><div class="sub">Who is in today, class by class. Pick a class to see its sections and who to call.</div></div></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="patt" aria-label="At a glance or detailed"><button data-v="glance"><span class="hs-ring rm" id="rg-patt-glance"><span></span></span><span class="hs-t"><b>At a glance</b><small id="rg-patt-glance-t"></small></span></button><button data-v="more"><span class="hs-ring dsr" id="rg-patt-more"><span></span></span><span class="hs-t"><b>Detailed charts</b><small id="rg-patt-more-t"></small></span></button></div></div>
-      <div class="pm-panes">
-        <div class="vp kx" data-vp="patt" data-v="glance"><div class="kslot" id="k-att"></div><div class="card x-card"><div class="card-h"><h2 id="pa-x-h">Today by class</h2><span class="right muted x-sub">The dashed line is the 90% target</span></div><div id="pa-x"></div></div></div>
-        <div class="vp" data-vp="patt" data-v="more" hidden>
-        <div class="card">
+      <div class="topbar"><div><h1>Attendance</h1><div class="sub">Who is in today, class by class.</div></div></div>
+      <div id="pa-now"></div>
+      <div class="folds">
+        <details class="fold"><summary><b id="pa-x-h">Every class today</b><span>Tap a class to see its sections and its class teacher</span></summary><div id="pa-x"></div></details>
+        <details class="fold"><summary><b>The last six days</b><span>How the whole school has been coming in</span></summary><div class="kslot" id="k-att"></div></details>
+        <details class="fold"><summary><b>Section by section, and the full table</b><span>For a closer look, or to download</span></summary>        <div class="card">
           <div class="card-h"><h2 id="cls-h">Attendance by class · today (%)</h2><button type="button" class="info-btn" data-info="cls-read" data-info-t="What stands out" aria-label="More: what stands out" aria-haspopup="dialog" aria-expanded="false">i</button><div class="seg vt" data-vt="cls" aria-label="Attendance view"><button data-v="today">Today</button><button data-v="week">Last 6 days</button><button data-v="table">Table</button></div></div>
           <div id="cls-read" class="info-src"></div>
           <div class="vp" data-vp="cls" data-v="today">
@@ -365,21 +353,21 @@
           <div class="vp" data-vp="cls" data-v="week" hidden><div class="tbl-wrap"><table class="wk" id="wk"></table></div>
             <div class="legend"><span><i style="background:color-mix(in srgb, var(--green) 22%, var(--surface))"></i>95% or more</span><span><i style="background:color-mix(in srgb, var(--green) 10%, var(--surface))"></i>90–94%</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Below 90% — follow up</span></div></div>
           <div class="vp" data-vp="cls" data-v="table" hidden><div class="tbl-wrap"><table class="tbl" id="cls-tbl"></table></div></div>
-        </div>
-        </div>
+        </div></details>
       </div>
     </section>
 
     <!-- FEES: this quarter's collection, and the families to follow up -->
     <section data-view="fees" data-roles="principal admin">
-      <div class="topbar"><div><h1>Fees</h1><div class="sub">How much of the quarter is in, wing by wing, and the families to remind.</div></div></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="pfee" aria-label="Collection or follow-up"><button data-v="glance"><span class="hs-ring mt" id="rg-pfee-glance"><span></span></span><span class="hs-t"><b>Collection</b><small id="rg-pfee-glance-t"></small></span></button><button data-v="follow"><span class="hs-ring due" id="rg-pfee-follow"><span></span></span><span class="hs-t"><b>Follow-up</b><small id="rg-pfee-follow-t"></small></span></button></div></div>
+      <div class="topbar"><div><h1>Fees</h1><div class="sub">How much of the quarter is in, and the families to remind.</div></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="pfee" aria-label="Collection or families to remind"><button data-v="glance"><span class="hs-ring" id="rg-pfee-glance"><span></span></span><span class="hs-t"><b>Collected</b><small id="rg-pfee-glance-t"></small></span></button><button data-v="follow"><span class="hs-ring" id="rg-pfee-follow"><span></span></span><span class="hs-t"><b>Yet to pay</b><small id="rg-pfee-follow-t"></small></span></button></div></div>
       <div class="pm-panes">
         <div class="vp" data-vp="pfee" data-v="glance">
-          <div class="kx"><div class="kslot" id="k-fee"></div><div class="card x-card"><div class="card-h"><h2 id="pf-x-h">By wing</h2><span class="right muted x-sub">The black tick is the school-wide figure</span></div><div id="pf-x"></div></div></div>
-          <details class="hub-fold fee-more-fold">
-            <summary>How it was paid, and the reminders<span class="muted hub-fold-1">Online and at the counter, and families yet to pay</span></summary>
-        <div class="card">
+          <div id="pf-now"></div>
+          <div class="folds">
+            <details class="fold"><summary><b id="pf-x-h">By wing</b><span>Tap a wing to see how it is doing</span></summary><div id="pf-x"></div></details>
+            <details class="fold"><summary><b>Week by week</b><span>How the money has come in</span></summary><div class="kslot" id="k-fee"></div></details>
+            <details class="fold"><summary><b>How it was paid</b><span>Online, at the counter, and reminders</span></summary>        <div class="card">
           <div class="card-h"><h2 id="fee-h">Q3 fee collection</h2><button type="button" class="info-btn" data-info="fee-more" data-info-t="About the collection" aria-label="More: about the collection" aria-haspopup="dialog" aria-expanded="false">i</button><div class="seg vt" data-vt="fees" aria-label="Fee view"><button data-v="all">Overall</button><button data-v="wing">By wing</button></div></div>
           <div class="stat"><div class="num" id="fee-num">₹1.92 Cr <small>of ₹2.74 Cr</small></div></div>
           <div class="vp" data-vp="fees" data-v="all">
@@ -393,8 +381,8 @@
             <div class="li"><span class="sq green">UPI</span><div class="t"><b>Paid online</b><span id="fee-upi">58% of payments this quarter</span></div></div>
             <div class="li"><span class="sq warn" id="fee-fam">612</span><div class="t"><b>Families yet to pay</b><span>Auto-reminders 7 days and 1 day before</span></div></div>
           </div></div>
-        </div>
-          </details>
+        </div></details>
+          </div>
         </div>
         <div class="vp" data-vp="pfee" data-v="follow" hidden><div class="card" id="d-fees"></div></div>
       </div>
@@ -402,14 +390,18 @@
 
     <!-- STAFF AND COVER: who is in, who is on leave, and their periods to cover -->
     <section data-view="staff" data-roles="principal admin">
-      <div class="topbar"><div><h1>Staff and cover</h1><div class="sub">Teachers on leave and their leave requests, and a free teacher for each of their periods, today and the days ahead.</div></div></div>
-      <div class="grid g21 staff-g"><div class="card" id="d-cover"></div><div class="staff-side"><div class="kslot" id="k-staff"></div><div class="card" id="d-leave"></div></div></div>
+      <div class="topbar"><div><h1>Staff</h1><div class="sub">Teachers on leave, and a free teacher for each of their periods.</div></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="pst" aria-label="Cover or leave"><button data-v="cover"><span class="hs-ring" id="rg-pst-cover" data-wait="1"><span></span></span><span class="hs-t"><b>Cover</b><small id="rg-pst-cover-t"></small></span></button><button data-v="leave"><span class="hs-ring" id="rg-pst-leave" data-wait="1"><span></span></span><span class="hs-t"><b>Leave</b><small id="rg-pst-leave-t"></small></span></button></div></div>
+      <div class="pm-panes">
+        <div class="vp" data-vp="pst" data-v="cover"><div class="card" id="d-cover"></div></div>
+        <div class="vp" data-vp="pst" data-v="leave" hidden><div class="card" id="d-leave"></div><div class="folds"><details class="fold" id="k-staff-f"><summary><b>Staff present</b><span>Over the last six days</span></summary><div class="kslot" id="k-staff"></div></details></div></div>
+      </div>
     </section>
 
     <!-- TIMETABLE (school): every teacher's day, every class's week, swaps and exam duty (js/ttschool.js) -->
     <section data-view="ttschool" data-roles="principal admin planner">
       <div class="topbar"><div><h1>Timetable</h1><div class="sub">Who is teaching where and who is free, every class's week and its labs, swaps that keep every rule, and exam duty.</div></div></div>
-      <div class="vt-row ptabs hn-swrap ms4"><div class="seg vt" data-vt="tts" aria-label="Staff, classes, edit or exam duty"><button data-v="staff"><span class="hs-ring nt" id="rg-tts-staff"><span></span></span><span class="hs-t"><b>Staff</b><small id="rg-tts-staff-t"></small></span></button><button data-v="classes"><span class="hs-ring rm" id="rg-tts-classes"><span></span></span><span class="hs-t"><b>Classes</b><small id="rg-tts-classes-t"></small></span></button><button data-v="edit"><span class="hs-ring mt" id="rg-tts-edit"><span></span></span><span class="hs-t"><b>Edit</b><small id="rg-tts-edit-t"></small></span></button><button data-v="duty"><span class="hs-ring due" id="rg-tts-duty"><span></span></span><span class="hs-t"><b>Exam duty</b><small id="rg-tts-duty-t"></small></span></button></div></div>
+      <div class="vt-row ptabs hn-swrap ms4"><div class="seg vt" data-vt="tts" aria-label="Staff, classes, edit or exam duty"><button data-v="staff"><span class="hs-ring nt" id="rg-tts-staff"><span></span></span><span class="hs-t"><b>Teachers</b><small id="rg-tts-staff-t"></small></span></button><button data-v="classes"><span class="hs-ring rm" id="rg-tts-classes"><span></span></span><span class="hs-t"><b>Classes</b><small id="rg-tts-classes-t"></small></span></button><button data-v="edit"><span class="hs-ring mt" id="rg-tts-edit"><span></span></span><span class="hs-t"><b id="tts-edit-l">Change</b><small id="rg-tts-edit-t"></small></span></button><button data-v="duty"><span class="hs-ring due" id="rg-tts-duty"><span></span></span><span class="hs-t"><b>Exam duty</b><small id="rg-tts-duty-t"></small></span></button></div></div>
       <div class="pm-panes" id="tts">
         <div class="vp" data-vp="tts" data-v="staff"><div id="tts-staff"></div></div>
         <div class="vp" data-vp="tts" data-v="classes" hidden><div id="tts-classes"></div></div>
@@ -421,15 +413,16 @@
     <!-- GATE: pick-ups and visitors -->
     <section data-view="gate" data-roles="principal admin">
       <div class="topbar"><div><h1>Gate</h1><div class="sub">Check a one-time pick-up code or the list of who may collect a child, and sign visitors in and out.</div></div></div>
-      <div class="grid g21">
-          <div class="card">
-            <div class="card-h"><h2>Pick-ups</h2></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="gate" aria-label="Pick-ups or visitors"><button data-v="pick"><span class="hs-ring" id="rg-gate-pick"><span></span></span><span class="hs-t"><b>Pick-ups</b><small id="rg-gate-pick-t"></small></span></button><button data-v="vis"><span class="hs-ring" id="rg-gate-vis"><span></span></span><span class="hs-t"><b>Visitors</b><small id="rg-gate-vis-t"></small></span></button></div></div>
+      <div class="pm-panes">
+        <div class="vp" data-vp="gate" data-v="pick"><div class="card">
+            <div class="card-h"><h2>Check a pick-up</h2></div>
             <div class="row2 gate-in"><div class="field"><label for="g-code">One-time code</label><input id="g-code" class="gate-code" inputmode="numeric" autocomplete="off" placeholder="6 digits" maxlength="6" /></div><div class="field"><label for="g-q">Or find a student</label><input id="g-q" type="search" autocomplete="off" placeholder="Name" /></div></div>
             <div id="d-gate-out" aria-live="polite"></div>
             <h3 class="d-sub">One-off pick-ups today</h3>
             <div class="list" id="d-gate-list"></div>
-          </div>
-          <div class="card">
+          </div></div>
+        <div class="vp" data-vp="gate" data-v="vis" hidden><div class="card">
             <div class="card-h"><h2>Visitors</h2><span class="right muted" id="d-vis-n" style="font-size:13.5px"></span></div>
             <form id="vis-form" class="vis-form">
               <div class="row2"><div class="field"><label for="v-n">Name</label><input id="v-n" name="v-n" required autocomplete="off" /></div><div class="field"><label for="v-p">Mobile <span class="opt">optional</span></label><input id="v-p" name="v-p" inputmode="tel" autocomplete="off" /></div></div>
@@ -437,7 +430,7 @@
               <button class="btn btn-primary btn-sm" type="submit" style="margin-top:14px">Sign in a visitor</button>
             </form>
             <div class="list" id="d-vis-list" style="margin-top:14px"></div>
-          </div>
+          </div></div>
       </div>
     </section>
 
@@ -454,8 +447,7 @@
     <section data-view="log" data-roles="principal admin">
       <div class="topbar"><div><h1>Activity log</h1><div class="sub">Every saved change by staff, and every change parents make to pick-ups.</div></div></div>
       <div class="card">
-          <div class="card-h"><h2>Activity log</h2><span class="right rec-note" id="d-log-n"></span></div>
-          <p class="muted" style="font-size:14px;margin:-4px 0 12px">Every saved change by staff, and every change parents make to pick-ups, with who and when. Entries can't be edited or removed.</p>
+          <p class="rec-note" id="d-log-n" style="margin-bottom:12px"></p>
           <input id="log-q" class="input" type="search" placeholder="Find a name, class or action" aria-label="Find in the log" />
           <div class="list" id="d-log-list" style="margin-top:10px"></div>
         </div>
@@ -463,49 +455,41 @@
 
     <!-- CLASSES: one class and section at a time -->
     <section data-view="classes" data-roles="principal admin">
-      <div class="topbar"><div><h1>Classes</h1><div class="sub" id="c-line">Pick a class and section.</div></div>
-        <div class="right cls-pick" data-pcls-one>
-          <label><span>Class</span><select id="c-cls" class="input"></select></label>
-          <label><span>Section</span><select id="c-sec" class="input"></select></label>
-        </div></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="pcls" aria-label="To watch or one class"><button data-v="watch"><span class="hs-ring due" id="rg-pcls-watch"><span></span></span><span class="hs-t"><b>To watch</b><small id="rg-pcls-watch-t"></small></span></button><button data-v="one"><span class="hs-ring dsr" id="rg-pcls-one"><span></span></span><span class="hs-t"><b>One class</b><small id="rg-pcls-one-t"></small></span></button></div></div>
+      <div class="topbar"><div><h1>Classes</h1><div class="sub" id="c-line">Pick a class and section.</div></div><div class="right"></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="pcls" aria-label="To watch or one class"><button data-v="watch"><span class="hs-ring" id="rg-pcls-watch" data-wait="1"><span></span></span><span class="hs-t"><b>To watch</b><small id="rg-pcls-watch-t"></small></span></button><button data-v="one"><span class="hs-ring" id="rg-pcls-one"><span></span></span><span class="hs-t"><b>One class</b><small id="rg-pcls-one-t"></small></span></button></div></div>
       <div class="pm-panes">
         <div class="vp" data-vp="pcls" data-v="watch">
+          <div class="card"><div class="card-h"><h2>Sections to look at</h2></div><div class="list" id="watch"></div></div>
           <div class="kslot k-row" id="k-cls"></div>
           <div id="p-phase"></div>
-        <div class="card">
-          <div class="card-h"><div class="seg vt" data-vt="watch" aria-label="Sections or students"><button data-v="sec">Sections to watch</button></div><button class="right link-btn" data-go="classes/one">One class at a time →</button></div>
-          <div class="vp" data-vp="watch" data-v="sec"><div class="list" id="watch"></div></div>
-        </div>
         </div>
         <div class="vp" data-vp="pcls" data-v="one" hidden>
-      <div class="card kid cls-card">
+          <div class="sv-pickers"><label><span>Class</span><select id="c-cls" class="input"></select></label><label><span>Section</span><select id="c-sec" class="input"></select></label></div>
+          <div class="card kid cls-card">
         <div class="kid-id"><span class="avatar kid-av cls-badge" id="c-badge"></span><div class="kid-t"><h2 id="c-title"></h2><span id="c-sub"></span></div><span class="pill" id="c-live"></span></div>
         <dl class="kid-kpis cls-kpis" id="c-kpis"></dl>
       </div>
-      <div class="grid g21" style="margin-bottom:16px">
-        <div class="card">
+          <div class="folds">
+            <details class="fold"><summary><b>Subjects</b><span>How each subject compares with the other sections</span></summary><div class="card">
           <div class="card-h"><h2 id="c-sbj-h">Subjects · half-yearly</h2><div class="seg vt" data-vt="csub" aria-label="Subjects view"><button data-v="chart">Chart</button><button data-v="table">Table</button></div></div>
           <div id="c-sbj-read"></div>
           <div class="vp" data-vp="csub" data-v="chart"><div class="sbj dv-list" id="c-sbj"></div>
             <div class="legend"><span><i style="background:var(--green)"></i>Ahead of the other sections</span><span><i style="background:var(--warn)"></i>Behind them</span><span><i style="background:var(--ink);width:2px;border-radius:1px"></i>Level with them</span></div></div>
           <div class="vp" data-vp="csub" data-v="table" hidden><div class="tbl-wrap"><table class="tbl" id="c-sbj-tbl"></table></div></div>
-        </div>
-        <div class="card"><div class="card-h"><h2 id="c-secs-h">Sections</h2><span class="right muted" style="font-size:13.5px">Pick one to open it</span></div><div class="tbl-wrap"><table class="tbl sec-tbl" id="c-secs"></table></div></div>
-      </div>
-      <div class="grid g21">
-        <div class="card">
-          <div class="card-h"><h2>Students</h2><div class="seg vt" data-vt="cstu" aria-label="Students view"><button data-v="top">Top 5</button><button data-v="all">All</button></div></div>
+        </div></details>
+            <details class="fold"><summary><b>Students</b><span>The top five, or everyone</span></summary><div class="card">
+          <div class="card-h"><div class="seg vt" data-vt="cstu" aria-label="Students view"><button data-v="top">Top 5</button><button data-v="all">All</button></div></div>
           <div id="c-swarm"></div>
           <div class="vp" data-vp="cstu" data-v="top"><div class="list" id="c-top"></div></div>
           <div class="vp" data-vp="cstu" data-v="all" hidden><div class="tbl-wrap roster"><table class="tbl" id="c-all"></table></div></div>
-        </div>
-        <div class="card">
-          <div class="card-h"><h2>This week</h2></div>
+        </div></details>
+            <details class="fold"><summary><b>This week</b><span>Attendance and what is on</span></summary><div class="card">
+          
           <div class="tbl-wrap"><table class="wk" id="c-wk"></table></div>
           <div class="list" id="c-week" style="margin-top:8px"></div>
-        </div>
-      </div>
+        </div></details>
+            <details class="fold"><summary><b>The other sections</b><span>Tap one to open it</span></summary><div class="card"><h2 id="c-secs-h" hidden></h2><div class="tbl-wrap"><table class="tbl sec-tbl" id="c-secs"></table></div></div></details>
+          </div>
         </div>
       </div>
     </section>
@@ -513,18 +497,18 @@
     <!-- ADMISSIONS -->
     <section data-view="admissions" data-roles="principal admin">
       <div class="topbar"><div><h1>Admissions 2027–28</h1><div class="sub">Every enquiry from the website lands here.</div></div></div>
-      <div class="grid g4" id="adm-kpis" style="margin-bottom:16px"></div>
-      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="adm" aria-label="Enquiries view"><button data-v="table"><span class="hs-ring nt" id="rg-adm-table"><span></span></span><span class="hs-t"><b>Table</b><small id="rg-adm-table-t"></small></span></button><button data-v="pipe"><span class="hs-ring rm" id="rg-adm-pipe"><span></span></span><span class="hs-t"><b>Pipeline</b><small id="rg-adm-pipe-t"></small></span></button></div></div>
-      <div class="vp" data-vp="adm" data-v="table"><div class="card"><div class="tbl-wrap"><table class="tbl" id="adm-tbl"></table></div></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="adm" aria-label="Families or steps"><button data-v="table"><span class="hs-ring" id="rg-adm-table"><span></span></span><span class="hs-t"><b>Families</b><small id="rg-adm-table-t"></small></span></button><button data-v="pipe"><span class="hs-ring" id="rg-adm-pipe"><span></span></span><span class="hs-t"><b>Step by step</b><small id="rg-adm-pipe-t"></small></span></button></div></div>
+      <div class="vp" data-vp="adm" data-v="table"><p class="sv-lead" id="adm-line"></p><div class="card"><div class="tbl-wrap"><table class="tbl" id="adm-tbl"></table></div></div></div>
       <div class="vp" data-vp="adm" data-v="pipe" hidden><div class="card"><div class="funnel" id="funnel"></div><div class="pipe" id="pipe"></div></div></div>
+      <div class="folds"><details class="fold"><summary><b>The season in numbers</b><span>Enquiries by class, and admissions so far</span></summary><div class="grid g4" id="adm-kpis"></div></details></div>
     </section>
 
     <!-- WEBSITE -->
     <section data-view="website" data-roles="principal admin">
       <div class="topbar"><div><h1>Website</h1><div class="sub">Change what families see on the school website. Each change is live as soon as you save it, and can be undone.</div></div><div class="right"><a class="btn btn-ghost btn-sm" href="index.html" target="_blank" rel="noopener">Open the website</a></div></div>
       <!-- Four separate editors: one open at a time, with the change log beside them. -->
-      <div class="vt-row ptabs hn-swrap ms6"><div class="seg vt" data-vt="web" aria-label="What to change"><button data-v="adm"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4z"/><path d="M4 9l2-4h12l2 4M9 13h6"/></svg></span><span class="hs-t"><b>Admissions banner</b><small id="rg-web-adm-t"></small></span></button><button data-v="facts"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg></span><span class="hs-t"><b>School details</b><small id="rg-web-facts-t"></small></span></button><button data-v="photos"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg></span><span class="hs-t"><b>Home page photos</b><small id="rg-web-photos-t"></small></span></button><button data-v="gallery"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span class="hs-t"><b>Photo gallery</b><small id="rg-web-gallery-t"></small></span></button><button data-v="routes"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21l1.5-3M16 21l-1.5-3"/></svg></span><span class="hs-t"><b>Bus stops</b><small id="rg-web-routes-t"></small></span></button><button data-v="jobs"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12" rx="2"/><path d="M9 7V5h6v2M3.5 12h17"/></svg></span><span class="hs-t"><b>Careers</b><small id="rg-web-jobs-t"></small></span></button></div></div>
-      <div class="grid g21 web-grid">
+      <div class="vt-row ptabs hn-swrap ms6"><div class="seg vt" data-vt="web" aria-label="What to change"><button data-v="adm"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10H4z"/><path d="M4 9l2-4h12l2 4M9 13h6"/></svg></span><span class="hs-t"><b>Admissions</b><small id="rg-web-adm-t"></small></span></button><button data-v="facts"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></svg></span><span class="hs-t"><b>School details</b><small id="rg-web-facts-t"></small></span></button><button data-v="photos"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg></span><span class="hs-t"><b>Home photos</b><small id="rg-web-photos-t"></small></span></button><button data-v="gallery"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span><span class="hs-t"><b>Gallery</b><small id="rg-web-gallery-t"></small></span></button><button data-v="routes"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21l1.5-3M16 21l-1.5-3"/></svg></span><span class="hs-t"><b>Bus stops</b><small id="rg-web-routes-t"></small></span></button><button data-v="jobs"><span class="hs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12" rx="2"/><path d="M9 7V5h6v2M3.5 12h17"/></svg></span><span class="hs-t"><b>Careers</b><small id="rg-web-jobs-t"></small></span></button></div></div>
+      <div class="web-grid">
         <div class="web-panes">
           <form class="card vp" data-vp="web" data-v="adm" id="w-adm">
             <div class="card-h"><h2>Admissions banner</h2><span class="right pill" id="w-adm-state"></span></div>
@@ -577,11 +561,8 @@
             <div class="list" id="w-app-list"></div>
           </div>
         </div>
-        <div class="card web-log">
-          <div class="card-h"><h2>Recent changes</h2><button class="right link-btn" type="button" id="w-undo">Undo the last change</button></div>
-          <div class="list" id="w-log"></div>
-        </div>
       </div>
+      <div class="folds"><details class="fold"><summary><b>Recent changes</b><span>See them, or undo the last one</span></summary><div><button class="btn btn-ghost btn-sm" type="button" id="w-undo">Undo the last change</button><div class="list" id="w-log"></div></div></details></div>
     </section>
 
     <!-- EXAMS: every exam of the session and its datesheet; the office edits and publishes -->
@@ -598,16 +579,16 @@
     <section data-view="notices" data-roles="principal admin">
       <div class="topbar"><div><h1>Notices</h1><div class="sub">One notice reaches the app, SMS, WhatsApp and the website.</div></div></div>
       <div id="nt-pending"></div>
-      <div class="grid g21 nt-grid">
-        <form class="card" id="nt-form" novalidate>
-          <div class="card-h"><h2>New notice</h2></div>
-          <div class="field" style="margin-top:0"><label for="nt-title">Title</label><input id="nt-title" required value="Winter uniform from 2 November" /></div>
-          <div class="field"><label for="nt-text">Message</label><textarea id="nt-text" required style="min-height:110px">Students will wear the full winter uniform from Monday, 2 November.</textarea></div>
-          <div class="row2"><div class="field"><label for="nt-date">Date of the event or deadline</label><input id="nt-date" type="date" required value="2026-11-02" /></div><div class="field"><label for="nt-tag">Type</label><select id="nt-tag"><option>Notice</option><option>Event</option><option>Holiday</option><option>PTM</option><option>Exam</option></select></div></div>
+      <div class="vt-row ptabs hn-swrap"><div class="seg vt" data-vt="ntc" aria-label="New or sent"><button data-v="new"><span class="hs-ring" id="rg-ntc-new"><span></span></span><span class="hs-t"><b>New notice</b><small id="rg-ntc-new-t"></small></span></button><button data-v="sent"><span class="hs-ring" id="rg-ntc-sent"><span></span></span><span class="hs-t"><b>Sent</b><small id="rg-ntc-sent-t"></small></span></button></div></div>
+      <div class="pm-panes">
+        <div class="vp sv-form" data-vp="ntc" data-v="new"><form class="card" id="nt-form" novalidate>
+          <div class="field" style="margin-top:0"><label for="nt-title">Title</label><input id="nt-title" required placeholder="Winter uniform from Monday" /></div>
+          <div class="field"><label for="nt-text">Message</label><textarea id="nt-text" required style="min-height:110px"></textarea></div>
+          <div class="row2"><div class="field"><label for="nt-date">Date</label><input id="nt-date" type="date" required /></div><div class="field"><label for="nt-tag">Type</label><select id="nt-tag"><option>Notice</option><option>Event</option><option>Holiday</option><option>PTM</option><option>Exam</option></select></div></div>
           <div class="field"><span class="lbl" id="nt-lvl-l">Importance</span><div class="seg lv-seg" id="nt-lvl" role="group" aria-labelledby="nt-lvl-l"><button type="button" data-v="high" aria-pressed="false"><span class="lvl high"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>High</span></button><button type="button" data-v="medium" class="on" aria-pressed="true"><span class="lvl medium"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Medium</span></button><button type="button" data-v="low" aria-pressed="false"><span class="lvl low"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>Low</span></button></div><span class="hint" id="nt-lvl-hint"></span></div>
           <fieldset class="aud">
             <legend>Who gets it</legend>
-            <div class="seg" id="nt-who" role="group" aria-label="Send to"><button type="button" data-v="parents" class="on" aria-pressed="true">Parents</button><button type="button" data-v="staff" aria-pressed="false">Staff only</button></div>
+            <div class="seg" id="nt-who" role="group" aria-label="Send to"><button type="button" data-v="parents" class="on" aria-pressed="true">All parents</button><button type="button" data-v="some" aria-pressed="false">Some classes</button><button type="button" data-v="staff" aria-pressed="false">Staff only</button></div>
             <div id="nt-aud">
               <div class="field"><span class="lbl" id="nt-cls-l">Classes</span><div class="tchips" id="nt-cls" role="group" aria-labelledby="nt-cls-l"></div></div>
               <div class="field"><span class="lbl" id="nt-sec-l">Sections</span><div class="tchips" id="nt-sec" role="group" aria-labelledby="nt-sec-l"></div></div>
@@ -622,14 +603,14 @@
           </fieldset>
           <label class="nt-web"><input type="checkbox" checked id="nt-web" /> <span>Show on the website's News section<small id="nt-web-hint"></small></span></label>
           <button class="btn btn-primary btn-block" type="submit" style="margin-top:18px">Send notice</button>
-        </form>
-        <div class="card"><div class="card-h"><h2>Sent</h2><span class="right muted" id="ns-count" style="font-size:13.5px"></span></div>
-          <div class="ns-filters">
+        </form></div>
+        <div class="vp" data-vp="ntc" data-v="sent" hidden><div class="card"><div class="card-h"><h2>Sent</h2><span class="right muted" id="ns-count" style="font-size:13.5px"></span></div>
+          <details class="ns-find"><summary>Find a notice</summary><div class="ns-filters">
             <div class="seg" id="ns-lv" role="group" aria-label="Importance"><button type="button" class="on" data-v="" aria-pressed="true">All</button><button type="button" data-v="high" aria-pressed="false">High</button><button type="button" data-v="medium" aria-pressed="false">Medium</button><button type="button" data-v="low" aria-pressed="false">Low</button></div>
             <div class="ns-sel"><label>Class<select id="ns-cls"></select></label><label>Section<select id="ns-sec"></select></label><label>Group<select id="ns-cat"><option value="">Everyone</option><option value="bus">Bus students</option><option value="own">Own transport</option><option value="girls">Girls</option><option value="boys">Boys</option><option value="staff">Staff only</option></select></label></div>
-          </div>
+          </div></details>
           <div class="list" id="nt-list"></div>
-        </div>
+        </div></div>
       </div>
     </section>
   </main>
@@ -670,13 +651,13 @@
 
 
 
-<script src="js/data.js?v=16"></script>
+<script src="js/data.js?v=17"></script>
 <script src="js/ttplan.js?v=2"></script>
-<script src="js/classes.js?v=16"></script>
+<script src="js/classes.js?v=17"></script>
 <script src="js/exams.js?v=9"></script>
 <script src="js/journey.js?v=16"></script>
 <script src="js/care.js?v=2"></script>
-<script src="js/demo.js?v=5"></script>
+<script src="js/demo.js?v=6"></script>
 <script src="js/bus.js?v=5"></script>
 <script>
 /* One staff page. The staff ID (from sign-in, or ?id= in the address) picks the
@@ -694,7 +675,7 @@
   S.staff = Object.assign({ id }, me);
   const role = me.role, label = me.lead && me.lead !== "principal" ? me.title.split(" · ")[0] : S.ROLE_LABEL[role];
   document.body.classList.add("role-" + role);
-  document.querySelectorAll(".seg [data-only], .vp[data-only]").forEach((el) => { if (el.dataset.only !== role) el.remove(); });
+  document.querySelectorAll(".seg [data-only], .vp[data-only], .hub [data-only]").forEach((el) => { if (el.dataset.only !== role) el.remove(); });
   // A toggle left with one option is just a heading.
   document.querySelectorAll(".seg.vt").forEach((bar) => { const bs = bar.querySelectorAll("button[data-v]"); if (bs.length === 1) { const h = document.createElement("h2"); h.textContent = bs[0].textContent; bar.replaceWith(h); } });
   document.querySelectorAll("[data-roles]").forEach((el) => { if (!el.dataset.roles.split(" ").includes(role)) el.remove(); });
@@ -724,6 +705,8 @@
     care: '<path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h4M15 17l1.5 1.5L19.5 15"/>',
     exams: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
     day: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    pick: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/>', timer: '<circle cx="12" cy="13.5" r="7"/><path d="M12 13.5V10M10 3h4M18.5 7l1.2-1.2"/>',
+    groups: '<circle cx="7" cy="8" r="2.6"/><circle cx="17" cy="8" r="2.6"/><circle cx="12" cy="15" r="2.6"/><path d="M3 20c.4-2 1.9-3 4-3M21 20c-.4-2-1.9-3-4-3"/>',
     timetable: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20"/>',
     class: '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M15.5 5.3a3 3 0 0 1 0 5.4M17.5 14.3c1.6.7 2.6 2.3 3 4.7"/>',
     staff: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.6 3.4-5.6 7-5.6s6.3 2 7 5.6"/><path d="M17.5 4.5l1.5 1.5 3-3"/>',
@@ -735,10 +718,11 @@
     plan: '<circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="7" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.6 8.9l2.2 5.6M15.4 8.9l-2.2 5.6M9.5 7h5"/>',
     notices: '<path d="M4 10v4h3l6 4V6L7 10z"/><path d="M17 9a4 4 0 0 1 0 6"/>', ttschool: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M9.5 9.5V20M14.5 9.5V20"/>', classes: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/>', website: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>'
   };
+  // The menu: the pages opened most, by short names; the rest under More. The phone bar keeps the first five.
+  const LEAD = [["overview", "Home"], ["attendance", "Attendance"], ["staff", "Staff"], ["fees", "Fees"], ["messages", "Messages"], ["notices", "Notices"], ["classes", "Classes"], ["ttschool", "Timetable"], ["exams", "Exams"], ["admissions", "Admissions"], ["gate", "Gate"], ["transport", "Transport"], ["website", "Website"], ["log", "Activity log"]];
   const NAV = {
-    teacher: [["home", "Home"], ["timetable", "My timetable"], ["class", me.classOf ? "My class" : "My sections"], ["attendance", "Attendance"], ["homework", "Homework"], ["marks", "Marks"], ["exams", "Exams"], ["messages", "Messages"], ["care", "Remarks and forms"], ["assist", "Writing help"], ["corner", "Teachers' Corner"]],
-    principal: [["overview", "Home"], ["messages", "Messages"], ["attendance", "Attendance"], ["staff", "Staff and cover"], ["ttschool", "Timetable"], ["fees", "Fees"], ["classes", "Classes"], ["admissions", "Admissions"], ["exams", "Exams"], ["notices", "Notices"], ["gate", "Gate"], ["transport", "Transport"], ["log", "Activity log"], ["website", "Website"]],
-    admin: [["overview", "Home"], ["messages", "Messages"], ["attendance", "Attendance"], ["staff", "Staff and cover"], ["ttschool", "Timetable"], ["fees", "Fees"], ["classes", "Classes"], ["admissions", "Admissions"], ["exams", "Exams"], ["notices", "Notices"], ["gate", "Gate"], ["transport", "Transport"], ["log", "Activity log"], ["website", "Website"]],
+    teacher: [["home", "Home"], ["attendance", "Attendance"], ["homework", "Homework"], ["marks", "Marks"], ["messages", "Messages"], ["class", me.classOf ? "My class" : "My sections"], ["timetable", "Timetable"], ["care", "Remarks and forms"], ["exams", "Exam dates"], ["corner", "Class tools"], ["assist", "Writing help"]],
+    principal: LEAD, admin: LEAD,
     planner: [["plan", "Staff plan"], ["ttschool", "Timetable"], ["messages", "Messages"]]
   }[role].filter(([k]) => role !== "teacher" || me.classOf || k !== "attendance")
     // The academic planner decides which pages each teacher gets.
@@ -748,9 +732,9 @@
   S.HIDDEN_VIEWS.forEach((k) => document.querySelectorAll(`.pbar [data-go="${k}"]`).forEach((b) => b.remove()));
   const btn = ([k, l]) => `<button class="side-btn" data-go="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>${l}<span class="count" data-count="${k}" hidden></span></button>`;
   document.getElementById("nav-side").innerHTML = NAV.map(btn).join("");
-  // Phones: Home and the four pages used most; the rest are tiles on the welcome page.
-  const BOTTOM = role === "teacher" ? ["home", "attendance", "homework", "marks", "messages"] : role === "planner" ? ["plan", "ttschool", "messages"] : ["overview", "messages", "attendance", "classes", "notices"];
-  document.getElementById("nav-bottom").innerHTML = NAV.filter(([k]) => BOTTOM.includes(k)).map(([k, l]) => btn([k, l])).join("");
+  const TOP = role === "planner" ? 3 : 7;
+  S.NAV = NAV.slice(0, TOP); S.NAV_MORE = NAV.slice(TOP);
+  document.getElementById("nav-bottom").innerHTML = NAV.slice(0, 5).map(([k, l]) => btn([k, l === "Class tools" ? "Tools" : l])).join("");
   S.NAV_ICONS = I;
 })();
 </script>
@@ -758,6 +742,7 @@
 <script src="js/charts.js?v=10"></script>
 <script src="js/hub.js?v=15"></script>
 <script src="js/more.js?v=16"></script>
+<script src="js/easy.js?v=1"></script>
 <script>
 /* Each role downloads only its own scripts, in the same order as before (written in place while the
    page loads, so they run exactly where a plain tag would). The rest stay plain tags for everyone. */
@@ -792,12 +777,12 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   let why = Object.assign({}, (S.cs.attendance[S.todayKey] || {}).why); // a reason for a leave or absence, if one was given
 
   // Static labels that named VII-B.
-  S.$("#att-h1").textContent = "Attendance · " + secLabel(home);
-  S.$("#tr-lbl").textContent = `Draft for ${secLabel(home)} parents (editable)`;
+  S.$("#att-h1").textContent = "Attendance";
+  S.$("#tr-lbl").textContent = `The note to ${secLabel(home)} parents, ready for you to change`;
   S.$("#rm-h").textContent = "All remarks · " + secLabel(home);
-  S.$("#rm-all").textContent = `Draft all ${N()}`;
+  S.$("#rm-all").textContent = `See all ${N()}`;
   S.$("#msg-sub").textContent = `Parents of ${secLabel(home)}`;
-  S.$("#tc-h1").textContent = isCT ? "My class · " + secLabel(home) : "My sections";
+  S.$("#tc-h1").textContent = isCT ? "My class" : "My sections";
   S.$("#tc-sub").textContent = isCT ? `How ${secLabel(home)} is doing, subject by subject.` : `How your ${SUBJ_L} sections are doing.`;
   if (!SUBJS.some((x) => /Mathematics/.test(x))) { S.$("#ps-card").remove(); S.$("#ps-tab").remove(); }
   S.$("#hw-cls").innerHTML = mine.map((k) => `<option value="${k}">${secLabel(k)}</option>`).join("");
@@ -820,7 +805,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     rings();
     S.$("#hello").textContent = S.greet() + ", " + T.first;
     const duties = S.rolesOf(T.id).duties; // responsibilities from the academic planner
-    S.$("#today-line").textContent = S.fmtLong(S.today) + (isCT ? ` · Class teacher, ${secLabel(home)}` : ` · ${SUBJ_L}, ${mine.map(secLabel).join(", ")}`) + (duties.length ? ` · ${duties.join(", ")}` : "") + ` · ${S.PHASES[S.PHASE].label}`;
+    S.$("#today-line").textContent = S.fmtLong(S.today) + (isCT ? ` · Class teacher, ${secLabel(home)}` : ` · ${SUBJ_L}`) + (duties.length ? ` · ${duties.join(", ")}` : "");
     const rec = S.cs.attendance[S.todayKey];
     const waitLeaves = S.cs.leaves.filter((l) => l.status === "Waiting").length;
     const unread = threads().reduce((a, t) => a + t.msgs.filter((m) => m.from === "parent" && m.fresh).length, 0);
@@ -859,26 +844,21 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   const daysTo = (k) => Math.round((new Date(k + "T00:00") - S.today) / 864e5);
   function renderTHub(rec, present, waitLeaves, unread, clsAvg, prevAvg, subjAvg, per) {
     const N2 = [];
-    // The line under the greeting: the class's day so far, or the next period.
-    const line = S.$("#t-line");
-    if (isCT && rec) { line.style.setProperty("--c", "var(--green)"); S.paint(line, `<i></i><span><b>${present} of ${N()} in today.</b> Attendance went to parents at ${rec.at}.</span>`); }
-    else if (isCT) { line.style.setProperty("--c", "var(--warn)"); S.paint(line, `<i></i><span><b>${secLabel(home)}'s attendance isn't marked yet.</b> Parents are waiting for the morning update.</span>`); }
-    else { line.style.setProperty("--c", "var(--royal)"); S.paint(line, !C ? `<i></i><span><b>No exams yet this session.</b> ${SUBJ_L} averages show here after the first one, for ${mine.map(secLabel).join(", ")}.</span>` : `<i></i><span><b>${SUBJ_L} average ${subjAvg}%</b> across your ${mine.length} section${mine.length === 1 ? "" : "s"}: ${mine.map(secLabel).join(", ")}.</span>`); }
     if (isCT && !rec && S.today.getDay()) N2.push({ tone: "red", icon: PI.attendance, t: `Take today's attendance for ${secLabel(home)}`, sub: "Parents get it the moment you submit", when: "Before 8:30", act: "Take", go: "attendance" });
     if (waitLeaves) N2.push({ tone: "gold", icon: PI.attendance, t: `${waitLeaves} leave request${waitLeaves === 1 ? "" : "s"} from parents`, sub: "Approve and the parent hears at once", act: "Review", go: "attendance/leave" });
     if (unread) N2.push({ tone: "royal", icon: PI.messages, t: `${unread} new message${unread === 1 ? "" : "s"} from parents`, sub: `Your office hours are ${S.hoursText(T.name)}`, act: "Reply", go: "messages" });
     // Marks still to enter or publish for the test in hand.
     if (S.ENTRY && S.PHASE !== "start") {
       const open = mine.map((k) => ({ k, e: S.entry(k, sj(k)), n: S.sectionByKey(k).students.length })).filter((o) => !o.e.published);
-      if (open.length) N2.push({ tone: "gold", icon: PI.marks, t: `${S.ENTRY.name} marks in ${SUBJ_L}: ${open.length === mine.length && open.length > 1 ? "all your sections" : open.map((o) => secLabel(o.k)).join(", ")}`,
-        sub: open.map((o) => `${secLabel(o.k)} ${Object.keys(o.e.marks).length ? Object.keys(o.e.marks).length + " of " + o.n + " entered" : "not started"}`).join(" · ") + ` · out of ${S.ENTRY.max}`, act: "Enter", go: "marks", attrs: ` data-msec="${open[0].k}"` });
+      if (open.length) { const part = open.filter((o) => Object.keys(o.e.marks).length);
+        N2.push({ tone: "gold", icon: PI.marks, t: `Enter ${S.ENTRY.name} marks`, sub: open.length > 3 ? `${open.length} classes left` : open.map((o) => secLabel(o.k)).join(", "), act: part.length ? "Finish" : "Enter", go: "marks", attrs: ` data-msec="${(part[0] || open[0]).k}"` }); }
     }
     const ptm = S.nextPtm();
     if (ptm && daysTo(ptm.date) <= 14) { const bk = S.ptmOfTeacher(ptm.date, T.name).length; N2.push({ tone: "royal", icon: PI.ptm, t: `Parent–teacher meeting, ${S.fmt(ptm.date, { weekday: "long", day: "numeric", month: "short" })}`, sub: `${bk} parent${bk === 1 ? " has" : "s have"} booked a time with you`, when: `In ${daysTo(ptm.date)} days`, act: "Times", go: "care/ptm" }); }
     // From the staff room: tasks other teachers sent, and unread chat.
     if (S.tasksFor) S.tasksFor(T.id).forEach((k) => N2.push({ tone: "royal", icon: PI.corner, t: S.esc(k.title), sub: `From ${S.esc(S.STAFF[k.by] ? S.STAFF[k.by].name : "a teacher")}`, when: k.due ? `Due ${short(k.due)}` : "", act: "Open", go: "corner/tasks" }));
     const chatN = S.talkUnread ? Math.max(0, S.talkUnread() - unread) : S.staffUnread ? S.staffUnread() : 0;
-    if (chatN) N2.push({ tone: "royal", icon: PI.messages, t: `${chatN} new message${chatN === 1 ? "" : "s"} in Messages`, sub: "From colleagues, parents and class groups", act: "Read", go: "messages" });
+    if (chatN) N2.push({ tone: "royal", icon: PI.messages, t: `${chatN} new message${chatN === 1 ? "" : "s"}`, sub: "From colleagues, parents and class groups", act: "Read", go: "messages" });
     // Cover the office gave them, exam duty sent to staff, and the principal's answer on leave.
     if (S.coverFor) [S.todayKey, S.iso(S.nextSchoolDay(S.today, 1))].forEach((k, i) => { const cs = S.coverFor(T.name, k); if (cs.length) N2.push({ tone: "royal", icon: PI.timetable, t: `Cover ${i ? S.fmt(k, { weekday: "long" }) : "today"}: ${cs.map((c) => `${secLabel(c.key)} ${S.esc(c.subj)}, P${c.p + 1}`).join(" · ")}`, sub: `For ${[...new Set(cs.map((c) => S.esc(c.teacher)))].join(" and ")}, who is on leave`, act: "See", go: "timetable" }); });
     if (S.dutyOf) { const by = {}; S.dutyOf(T.id).filter((x) => x.date >= S.todayKey && daysTo(x.date) <= 3).forEach((x) => (by[x.date] = by[x.date] || []).push(x));
@@ -887,48 +867,38 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     // Only what's on pages this teacher has (the academic planner decides).
     for (let i = N2.length - 1; i >= 0; i--) if (!S.canSee(T.id, N2[i].go)) N2.splice(i, 1);
     S.setNeeds(N2, { empty: "Nothing needs you right now." });
-    // The same list as a tag at the top of the welcome sheet, as on the parent's home: what's waiting, one tap to see it.
-    const VERB = { Take: "take attendance", Review: "review leave", Reply: "reply to parents", Enter: "enter marks", Times: "check PTM times", Open: "open a task", Read: "read the staff room" };
-    const firsts = [...new Set(N2.map((n) => VERB[n.act] || n.act.toLowerCase()))].slice(0, 2).join(", ");
-    S.paint(S.$("#need-tag"), N2.length
-      ? `<button type="button" class="need-tag" data-open-needs><i class="live" aria-hidden="true"></i><span class="nt-t"><b>${N2.length} thing${N2.length === 1 ? "" : "s"}</b> need${N2.length === 1 ? "s" : ""} you<span class="nt-x">: ${firsts}${N2.length > 2 ? "…" : ""}</span></span><span class="nt-go">See all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
-      : `<span class="need-tag ok"><i class="live" aria-hidden="true"></i><span class="nt-t"><b>All caught up.</b> Nothing needs you right now.</span></span>`);
+    S.todo(S.$("#t-todo"), N2, { empty: "Nothing is waiting for you right now." });
 
     const posted = mine.reduce((a, k) => a + S.secState(k).homework.filter((h) => h.by === T.name).length, 0);
     const nextEx = S.examsFor ? S.examsFor({ cls: x.cls, sec: x }).filter((e) => e.published && S.examStatus(e, S.groupOf({ cls: x.cls, sec: x })).k !== "done")[0] : null;
-    const forms = (S.state.forms || []).filter((f) => f.by === T.name).length, bk = ptm ? S.ptmOfTeacher(ptm.date, T.name).length : 0;
     const entry = S.ENTRY && S.PHASE !== "start" ? S.entry(home, sj(home)) : null;
-    // Richer tiles, as on the parent's home: a change arrow, a week of bars, and chips for what comes next.
-    const dAvg = isCT ? (prevAvg === null ? null : clsAvg - prevAvg) : (P ? subjAvg - Math.round(mine.reduce((a, k) => { const y = S.sectionByKey(k); return a + y.students.reduce((b, s2) => b + s2[P][sj(k)], 0) / y.students.length; }, 0) / mine.length) : null);
-    const clsSide = dAvg === null ? "" : `<span class="pg-delta ${dAvg > 0 ? "up" : dAvg < 0 ? "down" : ""}">${dAvg > 0 ? "▲ " + dAvg : dAvg < 0 ? "▼ " + -dAvg : "Steady"}<small>since ${S.esc(L(P))}</small></span>`;
-    const hwAhead = mine.flatMap((k) => S.secState(k).homework.filter((h) => h.by === T.name && h.due >= S.todayKey).map((h) => [k, h])).sort((a, b) => (a[1].due < b[1].due ? -1 : 1));
-    const hwFoot = hwAhead.length ? `<span class="pg-chips">${hwAhead.slice(0, 3).map(([k, h]) => `<span class="pg-chip${daysTo(h.due) <= 1 ? " soon" : ""}">${secLabel(k)} · ${daysTo(h.due) === 0 ? "today" : daysTo(h.due) === 1 ? "tomorrow" : S.fmt(h.due, { day: "numeric", month: "short" })}</span>`).join("")}</span>` : "";
-    const mkFoot = entry ? `<span class="pg-chips">${mine.map((k) => { const e = S.entry(k, sj(k)), n = Object.keys(e.marks).length, t = S.sectionByKey(k).students.length; return `<span class="pg-chip${e.published ? "" : " soon"}">${secLabel(k)} · ${e.published ? "published ✓" : `${n}/${t}`}</span>`; }).join("")}</span>` : "";
-    S.paint(S.$("#t-tiles"), S.tilesHTML([
-      { go: "class", icon: PI.class, tone: "accent", name: isCT ? "My class" : "My sections", line: !C ? `No exams yet<span class="pg-sub">Averages show after the first exam</span>` : isCT ? `${clsAvg}% average` : `${SUBJ_L} average ${subjAvg}%`, main: true, big: !C ? (isCT ? N() : mine.reduce((a, k) => a + S.sectionByKey(k).students.length, 0)) : isCT ? clsAvg : subjAvg, unit: !C ? " students" : "%", side: clsSide },
-      // Messages: parents, colleagues and the class groups. For a class teacher it takes the big row; attendance sits below.
-      (() => { const n = S.talkUnread ? S.talkUnread() : unread, sp = S.talkSplit ? S.talkSplit() : { stu: unread, staff: 0 }, peek = S.talkPeek ? S.talkPeek(3) : [];
-        const foot = isCT && peek.length ? `<span class="pg-chips">${peek.map((p) => `<span class="pg-chip${p.n ? " soon" : ""}">${S.esc(p.t)}${p.n ? ` · ${p.n} new` : ""}</span>`).join("")}</span>` : "";
-        return { go: "messages", icon: PI.messages, tone: "royal", name: "Messages", main: isCT, big: n, unit: " new", count: isCT ? 0 : n, foot,
-          line: isCT ? `${sp.stu} from parents · ${sp.staff} from staff<span class="pg-sub">${peek.length ? "Latest:" : "Parents, colleagues and class groups"}</span>` : `${n ? `${n} new` : "All caught up"}<span class="pg-sub">Parents, colleagues and class groups</span>` }; })(),
-      { go: "homework", icon: PI.homework, tone: "royal", name: "Homework", main: true, big: hwAhead.length, unit: " due ahead", line: `${posted} posted across your sections<span class="pg-sub">${hwAhead.length ? "Due next:" : "Nothing due"}</span>`, foot: hwFoot },
-      { go: "marks", icon: PI.marks, tone: "gold", name: "Marks", line: entry ? `${S.ENTRY.name}: ${entry.published ? "published" : Object.keys(entry.marks).length + " entered"}` : C ? `${L(C)} average ${subjAvg}%` : "No exams yet", m: entry ? (entry.published ? 100 : (Object.keys(entry.marks).length / N()) * 100) : null, main: true, big: entry ? (entry.published ? "Done" : Object.keys(entry.marks).length) : C ? subjAvg : "–", unit: entry ? (entry.published ? "" : ` / ${N()}`) : C ? "%" : "", foot: mkFoot },
-      // Their week ahead: a big count of classes, then the next class of each section as chips.
-      ...(() => {
-        const fu = ((S.state.follow || {})[T.id] || []).filter((f) => !f.done && f.k >= S.todayKey).length;
-        const now = new Date(), live = S.iso(now) === S.todayKey ? now.getHours() * 60 + now.getMinutes() : 1e9;
-        const nxt = {}, WKH = S.teachWeek(T); let d = new Date(S.today), n = 0;
-        for (let i = 0; i < 7; i++, d = S.addDays(d, 1)) { const g = d.getDay(), key = S.iso(d); for (let p = 0; p < S.periodsOn(d); p++) { const k = (WKH[g + "|" + p] || {}).k; if (!k) continue; n++; if (!nxt[k] && !(i === 0 && live >= S.mins(S.ENDS[p]))) nxt[k] = { key, p }; } }
-        const when = (x) => { const t = daysTo(x.key); return `${t === 0 ? "today" : t === 1 ? "tomorrow" : S.fmt(x.key, { weekday: "short" })} P${x.p + 1}`; };
-        const order = mine.filter((k) => nxt[k]).sort((u, v) => (nxt[u].key + nxt[u].p < nxt[v].key + nxt[v].p ? -1 : 1));
-        const foot = order.length ? `<span class="pg-chips">${order.slice(0, 3).map((k) => `<span class="pg-chip${daysTo(nxt[k].key) === 0 ? " soon" : ""}">${secLabel(k)} · ${when(nxt[k])}</span>`).join("")}</span>` : "";
-        return [{ go: "timetable", icon: PI.timetable, tone: "teal", name: "My timetable", main: !isCT, big: n, unit: n === 1 ? " class ahead" : " classes ahead", foot,
-          line: isCT ? `${n} classes in the next 7 days<span class="pg-sub">${fu ? `${fu} follow-up${fu === 1 ? "" : "s"} planned` : "Plan follow-ups class by class"}</span>` : `Next 7 days · ${fu ? `${fu} follow-up${fu === 1 ? "" : "s"} planned` : "plan follow-ups"}<span class="pg-sub">${order.length ? "Next up:" : "No classes ahead"}</span>` }];
-      })(),
-      { go: "exams", icon: PI.exams, tone: "slate", name: "Exams", line: nextEx ? `${S.esc(nextEx.name)} from ${S.fmt(S.examSpan(nextEx, S.groupOf({ cls: x.cls, sec: x })).from)}` : "Datesheets for every class" },
-      ...(isCT ? [{ go: "attendance", icon: PI.attendance, tone: "green", name: "Attendance", line: rec ? `Present today · ${N() - present ? `${N() - present} away` : "everyone in"}<span class="pg-sub">${waitLeaves ? `${waitLeaves} leave request${waitLeaves === 1 ? "" : "s"} waiting` : "Bars: the last six school days"}</span>` : `Not marked yet<span class="pg-sub">Parents are waiting for the morning update</span>`, flag: !rec && !!S.today.getDay(), count: waitLeaves, m: rec ? (present / N()) * 100 : 0, side: `<span class="pg-spark" title="Last six school days">${S.miniBars(S.weekOf(S.focus), { lo: 60, hi: 100, ref: 90 })}</span>` }] : []),
-      { go: "care", icon: PI.care, tone: "green", name: "Remarks and forms", line: `${forms ? `${forms} form${forms === 1 ? "" : "s"} sent · notes on any student` : "Notes on any student you teach"}<span class="pg-sub">Meeting: ${ptm ? `${bk} booked for ${S.fmt(ptm.date)}` : "none planned yet"}</span>` }
-    ].filter((t) => S.canSee(T.id, t.go))));
+    const hwAhead = mine.flatMap((k) => S.secState(k).homework.filter((h) => h.by === T.name && h.due >= S.todayKey)).length;
+    const classesToday = per.length, msgN = S.talkUnread ? S.talkUnread() : unread, can = (t) => S.canSee(T.id, t.go), can0 = (xs) => xs.filter(can);
+    // Marks: what is left for the test in hand, over all the teacher's sections.
+    const left = entry ? mine.filter((k) => !S.entry(k, sj(k)).published).length : 0;
+    // Six big buttons; everything used less often is a small one below.
+    const cls = { go: "class", icon: PI.class, tone: "accent", name: isCT ? "My class" : "My sections", line: !C ? "Averages come after the first exam" : isCT ? `Class average <b>${clsAvg}%</b>` : `${SUBJ_L} average <b>${subjAvg}%</b>` };
+    S.paint(S.$("#t-tiles"), S.bigTiles(can0([
+      ...(isCT ? [{ go: "attendance", icon: PI.attendance, tone: "green", name: "Attendance", line: rec ? `<b>${present} of ${N()}</b> present` : S.isSchoolDay(S.today) ? "<b>Not marked yet</b>" : "No school today", flag: !rec && S.isSchoolDay(S.today) }] : []),
+      { go: "homework", icon: PI.homework, tone: "royal", name: "Homework", line: hwAhead ? `<b>${hwAhead}</b> due soon` : "Post new homework" },
+      { go: "marks", icon: PI.marks, tone: "gold", name: "Marks", line: entry ? (left ? `${S.ENTRY.name}: <b>${left} ${left === 1 ? "class" : "classes"} left</b>` : `${S.ENTRY.name} is published`) : "No test to mark yet" },
+      { go: "messages", icon: PI.messages, tone: "teal", name: "Messages", line: msgN ? `<b>${msgN} new</b>` : "All read", count: msgN || "" },
+      { go: "timetable", icon: PI.timetable, tone: "slate", name: "My timetable", line: classesToday ? `<b>${classesToday}</b> class${classesToday === 1 ? "" : "es"} today` : "No classes today" },
+      cls,
+      ...(isCT ? [] : [{ go: "care", icon: PI.care, tone: "green", name: "Remarks and forms", line: "A note about any student" }])
+    ])));
+    const tasks = S.tasksFor ? S.tasksFor(T.id).length : 0;
+    S.paint(S.$("#t-apps"), S.launch("More tools", can0([
+      ...(isCT ? [{ go: "care", icon: PI.care, tone: "green", name: "Remarks and forms" }] : []),
+      { go: "exams", icon: PI.exams, tone: "royal", name: "Exam dates" },
+      { go: "corner/paper", icon: PI.homework, tone: "slate", name: "Question paper" },
+      { go: "corner/tasks", icon: PI.corner, tone: "accent", name: "Tasks", count: tasks || "" },
+      { go: "assist", icon: PI.assist, tone: "gold", name: "Writing help" },
+      { go: "corner/pick", icon: PI.pick, tone: "royal", name: "Name picker" },
+      { go: "corner/groups", icon: PI.groups, tone: "green", name: "Student groups" },
+      { go: "corner/timer", icon: PI.timer, tone: "gold", name: "Class timer" }
+    ])));
+    S.comingUp();
   }
   // ---------- Your day: every period in a row, yours in colour, a marker at the time now ----------
   const slotsOn = (day) => {
@@ -974,20 +944,11 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
         <span class="tnow-s">${ndFirst ? `${ndName} starts with ${secLabel(ndFirst.k)} at ${at(ndFirst.p)}.` : ""}</span>${doneAll && !c.after ? `<span class="tnow-t">School ends at ${till(c.n - 1)}.</span>` : ""}
         <div class="tnow-acts"><button class="btn btn-ghost btn-sm" type="button" data-go="homework">Homework</button><button class="btn btn-ghost btn-sm" type="button" data-go="care">Remarks</button></div></div>`;
     }
-    // The rail: free periods narrow, break hatched, the marker inside whichever block is on now.
-    const mark = (frac) => `<span class="tr-now" style="left:${(Math.max(0, Math.min(1, frac)) * 100).toFixed(1)}%"><i>${S.hhmm(c.nowM)}</i></span>`;
-    let rail = "", i = 0;
-    slots.forEach((x) => {
-      if (x.p === 4) rail += `<div class="tr-s brk" style="--i:${i++}" title="Break, 10:40 to 10:50"><span class="tr-b">${live && c.brk ? mark(c.frac) : ""}</span><span class="tr-t" aria-hidden="true"></span></div>`;
-      const on = live && c.cur === x.p, past = live && (c.after || (c.cur > x.p) || (c.cur < 0 && S.mins(till(x.p)) <= c.nowM));
-      const kind = x.cover || x.duty ? "cv" : x.k ? "tc" : "fr";
-      rail += `<div class="tr-s ${kind}${x.k && x.k === T.classOf ? " mine" : ""}${on ? " on" : ""}${past ? " past" : ""}" style="--i:${i++}" role="listitem" aria-label="Period ${x.p + 1}, ${at(x.p)}: ${x.k ? secLabel(x.k) + (x.cover ? ", cover" : "") : "free"}${on ? ", on now" : ""}">
-        <span class="tr-b"${on ? ` style="--f:${(c.frac * 100).toFixed(1)}%"` : ""}><span class="tr-p">P${x.p + 1}</span><b>${x.k ? secLabel(x.k) : "Free"}</b>${x.cover ? `<span class="tr-tag">Cover</span>` : x.duty ? `<span class="tr-tag">Duty</span>` : ""}${on ? mark(c.frac) : ""}</span><span class="tr-t" aria-hidden="true">${at(x.p)}</span></div>`;
-    });
-    const free = slots.length - teach.length, cov = teach.filter((x) => x.cover).length, duN = teach.filter((x) => x.duty).length;
-    S.paint(S.$("#t-day"), `${card}<div class="trail"><div class="tr-h"><b>${isToday ? "Your day" : S.fmt(day, { weekday: "long", day: "numeric", month: "short" })}</b><span>${slots.length} periods · ${at(0)} to ${till(slots.length - 1)}</span></div>
-      <div class="tr${live && !c.before && !c.after ? " live" : ""}" role="list">${rail}</div>
-      <p class="tr-sum"><span><i class="k-tc"></i>${teach.length - cov - duN} teaching</span>${cov ? `<span><i class="k-cv"></i>${cov} cover</span>` : ""}${duN ? `<span><i class="k-cv"></i>${duN} exam duty</span>` : ""}<span><i class="k-fr"></i>${free} free</span>${isCT ? `<span><i class="k-mine"></i>${secLabel(home)}, your class</span>` : ""}</p></div>`);
+    // The day's classes, one small block each; the one on now stands out. Free periods are one line.
+    const free = slots.filter((x) => !x.k), on = (x) => live && c.cur === x.p, past = (x) => live && (c.after || c.cur > x.p || (c.cur < 0 && S.mins(till(x.p)) <= c.nowM));
+    S.paint(S.$("#t-day"), `${card}${teach.length ? `<div class="td"><div class="td-h"><b>${isToday ? "Today's classes" : S.fmt(day, { weekday: "long", day: "numeric", month: "short" })}</b><button type="button" class="link-btn" data-go="timetable">Full timetable</button></div>
+      <div class="td-r">${teach.map((x) => `<div class="td-c${x.cover || x.duty ? " cv" : x.k === T.classOf ? " mine" : ""}${on(x) ? " on" : ""}${past(x) ? " past" : ""}"><time>${at(x.p).replace(/ (AM|PM)/, "")}</time><b>${secLabel(x.k)}</b>${x.cover ? "<small>Cover</small>" : x.duty ? "<small>Duty</small>" : ""}</div>`).join("")}</div>
+      <p>${free.length ? `Free in period${free.length === 1 ? "" : "s"} ${new Intl.ListFormat("en").format(free.map((x) => String(x.p + 1)))}` : "No free periods"}</p></div>` : ""}`);
   }
   // Keep the day moving while the welcome page is open.
   setInterval(() => { if (!document.hidden && document.body.classList.contains("on-hub")) renderTDay(); }, 30000);
@@ -1105,15 +1066,16 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     rings();
     if (!isCT) return;
     const past = attDay !== S.todayKey, rec = past ? null : S.cs.attendance[S.todayKey], fix = past ? (S.secState(home).attFix || {})[attDay] : null;
-    S.$("#att-grid").innerHTML = S.students.map((s) => { const st = draft[s.roll] || "P"; return `<div class="att-w"><button class="att" data-roll="${s.roll}" data-s="${st}"><div><span class="roll">${String(s.roll).padStart(2, "0")}</span><span class="nm">${s.name}</span>${why[s.roll] && st !== "P" ? `<span class="why">${S.esc(why[s.roll])}</span>` : ""}</div><span class="st">${st}</span></button><button type="button" class="att-more" data-att-more="${s.roll}" aria-label="More for ${s.name}: absent, medical leave or a reason" aria-haspopup="menu">⋯</button></div>`; }).join("");
+    S.$("#att-grid").innerHTML = S.students.map((s) => { const st = draft[s.roll] || "P"; return `<div class="att-w"><button class="att" data-roll="${s.roll}" data-s="${st}"><div><span class="roll">${String(s.roll).padStart(2, "0")}</span><span class="nm">${s.name}</span>${why[s.roll] && st !== "P" ? `<span class="why">${S.esc(why[s.roll])}</span>` : ""}</div><span class="st">${{ P: "Present", A: "Absent", L: "Leave" }[st]}</span></button><button type="button" class="att-more" data-att-more="${s.roll}" aria-label="More for ${s.name}: absent, medical leave or a reason" aria-haspopup="menu">⋯</button></div>`; }).join("");
     const a = Object.values(draft).filter((v) => v === "A").length, l = Object.values(draft).filter((v) => v === "L").length;
     S.$("#att-count").innerHTML = `<span class="pill green">${N() - a - l} present</span><span class="pill red">${a} absent</span><span class="pill warn">${l} leave</span>`;
     S.$("#att-meter").innerHTML = S.stack([{ v: N() - a - l, tone: "var(--green)", tip: `${N() - a - l} present` }, { v: a, tone: "var(--accent)", tip: `${a} absent` }, { v: l, tone: "var(--warn)", tip: `${l} on leave` }]);
     if (S.attTrack) S.attTrack();
-    S.$("#att-done").innerHTML = rec ? `<div class="status ok"><span class="sq green">✓</span><div><b>Submitted at ${rec.at}</b><span>Change anything and submit again — parents get the correction.</span></div></div>`
+    S.$("#att-done").innerHTML = rec ? `<div class="status ok"><span class="sq green">✓</span><div><b>Sent to parents at ${rec.at}</b><span>Made a mistake? Change it and submit again.</span></div></div>`
       : past ? `<div class="status ${fix ? "ok" : ""}"><span class="sq ${fix ? "green" : "royal"}">${fix ? "✓" : "✎"}</span><div><b>${fix ? `Corrected ${S.esc(fix.at)}` : `Marked on ${S.fmt(attDay, { weekday: "long", day: "numeric", month: "short" })}`}</b><span>Change anything and save the correction. Only the parents whose child's mark changes get a message.</span></div></div>` : "";
-    S.$("#att-sub").textContent = (past ? S.fmt(attDay, { weekday: "long", day: "numeric", month: "long" }) + " · correcting an earlier day" : S.fmtLong(S.today)) + " · tap a name to mark absent, again for leave.";
-    S.$("#att-save").textContent = past ? "Save correction" : "Submit";
+    S.$("#att-tip").innerHTML = a + l ? "Tap again for <b>leave</b>, and once more for <b>present</b>." : "Everyone starts as present. <b>Tap only the students who are away.</b>";
+    S.$("#all-present").hidden = !(a + l);
+    S.$("#att-save").textContent = past ? "Save correction" : rec ? "Submit again" : "Submit";
     S.$("#att-later").hidden = past;
   }
   // The day being marked: today, or an earlier school day to correct.
@@ -1185,7 +1147,9 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   function renderHw() {
     rings();
     const list = mine.flatMap((k) => S.secState(k).homework.filter((h) => h.by === T.name).map((h) => [k, h]));
-    S.$("#hw-list").innerHTML = list.length ? list.map(([k, h]) => `<div class="li"><span class="sq red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><div class="t"><b>${S.esc(h.title)}</b><span>${secLabel(k)} · due ${S.fmt(h.due)} · ${h.done ? "marked done by a parent" : "seen by parents"}${h.edited ? " · edited" : ""}</span></div><span class="end hw-acts"><button type="button" class="link-btn" data-hw-edit="${k}|${h.id}">Edit</button><button type="button" class="link-btn" data-hw-del="${k}|${h.id}">Delete</button></span></div>`).join("") : '<p class="muted" style="font-size:14.5px">Nothing posted yet.</p>';
+    const line = ([k, h]) => `<div class="li"><span class="sq red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg></span><div class="t"><b>${S.esc(h.title)}</b><span>${secLabel(k)} · due ${S.fmt(h.due)} · ${h.done ? "marked done by a parent" : "seen by parents"}${h.edited ? " · edited" : ""}</span></div><span class="end hw-acts"><button type="button" class="link-btn" data-hw-edit="${k}|${h.id}">Edit</button><button type="button" class="link-btn" data-hw-del="${k}|${h.id}">Delete</button></span></div>`;
+    const ahead = list.filter(([, h]) => h.due >= S.todayKey), old = list.filter(([, h]) => h.due < S.todayKey).sort((a, b) => (a[1].due < b[1].due ? 1 : -1)), wasOpen = !!S.$("#hw-list details[open]");
+    S.$("#hw-list").innerHTML = (ahead.length ? ahead.map(line).join("") : '<p class="muted">Nothing due right now.</p>') + (old.length ? `<details class="hw-old"${wasOpen ? " open" : ""}><summary>Earlier homework (${old.length})</summary>${old.map(line).join("")}</details>` : "");
   }
   S.$("#hw-due").value = S.iso(S.nextSchoolDay(S.today, 2));
   // The same homework often goes to every section of a class: tick the others instead of posting again.
@@ -1274,14 +1238,15 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   let mkey = mine.includes(home) ? home : mine[0];
   S.$("#m-sec").value = mkey;
   S.$("#m-sec").addEventListener("change", (e) => { mkey = e.target.value; delete S.$("#m-tbl").dataset.built; renderMarks(); });
-  S.$("#m-h1").textContent = "Marks · " + (EN.name === "Final exam" && /^(X|XII)$/.test(x.cls) ? "Pre-board" : EN.name);
+  S.$("#m-h1").textContent = "Marks";
+  const testName = EN.name === "Final exam" && /^(X|XII)$/.test(x.cls) ? "Pre-board" : EN.name;
   S.$("#dots-ok").textContent = `${LOW} or more`;
   S.$("#dots-low").textContent = MAX === 100 ? "Below 33 — needs a re-test" : `Below ${LOW} — plan a re-test`;
   function renderMarks() {
     rings();
     const y = S.sectionByKey(mkey), e = S.entry(mkey, sj(mkey)), m = e.marks, vals = Object.values(m).map(Number).filter((v) => !isNaN(v)), n = y.students.length;
     LOW = passOf(); S.$("#dots-ok").textContent = `${LOW} or more`; S.$("#dots-low").textContent = `Below ${LOW}: not passed`;
-    const pc = S.$("#m-pass"); if (pc) pc.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pass mark <b>${LOW}</b>/${MAX}`;
+    const pc = S.$("#m-pass"); if (pc) pc.textContent = `Change the pass mark (${LOW} of ${MAX})`;
     const away = Object.values(m).filter((v) => statOf(v)).length;
     const avg = vals.length ? (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1) : "—";
     S.$("#m-sub").textContent = `${sj(mkey)} · ${secLabel(mkey)} · out of ${MAX}`;
@@ -1291,6 +1256,12 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
       <div class="card stat"><span class="lbl">Average</span><div class="num">${avg}<small> / ${MAX}</small></div></div>
       <div class="card stat"><span class="lbl">Highest</span><div class="num">${vals.length ? Math.max(...vals) : "—"}</div></div>
       <div class="card stat"><span class="lbl">Status</span><div class="num" style="font-size:24px">${e.published ? "Published" : "Draft"}</div><div class="foot">${vals.filter((v) => v < LOW).length} below the pass mark ${LOW}/${MAX}${away ? ` · ${away} absent or on leave` : ""}${e.published ? `<br><button type="button" class="link-btn" data-m-unpub>Take back to draft</button>` : ""}</div></div>`;
+    // One line says where this test stands; the button at the foot says what happens next.
+    const cnt = vals.length + away, low = vals.filter((v) => v < LOW).length;
+    S.$("#m-n").textContent = `${testName} · ${sj(mkey)} · out of ${MAX}`;
+    S.$("#m-nx").textContent = !cnt ? "Type each student's mark. Enter moves to the next." : `Average ${avg}${low ? ` · ${low} below the pass mark` : ""}`;
+    S.paint(S.$("#m-bar"), e.published ? `<b>Published</b><span>Parents can see these marks. <button type="button" class="link-btn" data-m-unpub>Take back</button></span>` : `<b>${cnt} of ${n} entered</b><span>${cnt < n ? `${n - cnt} left` : "Parents see them once you publish"}</span>`);
+    const pb = S.$("#publish"); pb.hidden = !!e.published; pb.classList.toggle("wait", cnt < n);
     renderDots();
     if (!S.$("#m-tbl").dataset.built) {
       const cols = [...S.EX.list].reverse().filter((k) => !(S.PHASE === "end" && k === "fin")), pct = mView === "pct";
@@ -1303,7 +1274,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   }
   function renderDots() {
     const y = S.sectionByKey(mkey), m = S.entry(mkey, sj(mkey)).marks, list = y.students.filter((s) => m[s.roll] != null && !isNaN(+m[s.roll])).map((s) => ({ s, v: +m[s.roll] }));
-    if (!list.length) { S.paint(S.$("#m-dots"), `<p class="chart-empty">No marks yet. Enter them in the table, or use Fill sample marks.</p>`); return; }
+    if (!list.length) { S.paint(S.$("#m-dots"), `<p class="chart-empty">No marks yet. This fills in as you enter them.</p>`); return; }
     const step = MAX / 20, bins = {}; list.forEach((p) => (bins[Math.round(p.v / step)] = bins[Math.round(p.v / step)] || []).push(p));
     const tall = Math.max(...Object.values(bins).map((b) => b.length)), Nw = S.narrow(), W = Nw ? 330 : 980, pl = Nw ? 14 : 22, pr = pl, d = Nw ? 15 : 18, R = Nw ? 6.6 : 7.5;
     const base = 30 + tall * d, H = base + 34, X = (b) => pl + (b * (W - pl - pr)) / 20;
@@ -1327,7 +1298,8 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   });
   const pubWarned = {};
   // Take published marks back to a draft; and correct a mark in an earlier test (kept over the original).
-  S.$("#m-stats").addEventListener("click", (e) => {
+  S.$("#m-past").addEventListener("click", (e) => { const on = S.$(".m-card").classList.toggle("past"); e.target.setAttribute("aria-pressed", on); e.target.textContent = on ? "Hide earlier tests" : "Show earlier tests"; });
+  document.addEventListener("click", (e) => {
     if (!e.target.closest("[data-m-unpub]")) return;
     S.entry(mkey, sj(mkey)).published = false; S.save(); renderMarks(); renderYear();
     S.toast(`Saved · ${EN.name} marks for ${secLabel(mkey)} are a draft again; parents don't see them until you publish`);
@@ -1490,7 +1462,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   });
   S.$("#publish").addEventListener("click", () => {
     const y = S.sectionByKey(mkey), e = S.entry(mkey, sj(mkey));
-    if (Object.keys(e.marks).length < y.students.length) { S.toast(`Enter marks for all ${y.students.length} first — or use Fill sample marks`); return; }
+    if (Object.keys(e.marks).length < y.students.length) { S.toast(`${y.students.length - Object.keys(e.marks).length} students still need a mark`, { done: false }); return; }
     e.published = true; S.save(); renderMarks(); renderYear(); S.toast(`Published · parents of ${secLabel(mkey)} can see the ${EN.name} marks now`);
   });
 
@@ -1657,6 +1629,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   const sheet = (key, roll) => { const x = S.sectionByKey(key), v = x.students.find((s2) => s2.roll === roll); S.showDoc("Summary sheet", S.docPage(`Summary · ${v.name}`, [S.summarySheet(v, x, { by: T.name, cap: capOf(key), teacher: T.name })])); };
   document.addEventListener("click", (e) => {
     if (e.target.closest("[data-sheet]")) sheet(crSec, crRoll);
+    const yr = e.target.closest("[data-yr-sheet]"); if (yr) sheet(jSec, +yr.dataset.yrSheet);
     const k = e.target.closest("[data-sheet-kid]"); if (k) { const i = k.dataset.sheetKid.lastIndexOf("-"); sheet(k.dataset.sheetKid.slice(0, i), +k.dataset.sheetKid.slice(i + 1)); }
   });
 
@@ -1706,23 +1679,30 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   });
 
   // ---------- The year so far: every test for the class, or for one student (the card parents see) ----------
+  // My class: pick a section, then the whole class or one student. The same card as the parents see comes first.
+  function renderPick() {
+    const sec = S.sectionByKey(jSec), secs = isCT ? [home, ...mine.filter((k) => k !== home)] : mine;
+    S.paint(S.$("#tc-pick"), `${secs.length > 1 ? `<label><span>Class</span><select id="sj-sec" class="input">${secs.map((k) => `<option value="${k}"${k === jSec ? " selected" : ""}>${secLabel(k)}${isCT ? (k === home ? " · my class" : " · " + sj(k)) : ""}</option>`).join("")}</select></label>` : ""}<label><span>Show</span><select id="sj-who" class="input"><option value="class"${jWho === "class" ? " selected" : ""}>The whole class</option>${sec.students.map((v) => `<option value="${v.roll}"${+jWho === v.roll ? " selected" : ""}>${String(v.roll).padStart(2, "0")} · ${S.esc(v.name)}</option>`).join("")}</select></label>`);
+  }
   function renderYear() {
+    renderPick();
     // A class teacher sees every subject of their own class; in the other sections they teach, only their subject.
     const sec = S.sectionByKey(jSec), box = S.$("#sj"), secs = isCT ? [home, ...mine.filter((k) => k !== home)] : mine, subj = isCT && jSec === home ? null : sj(jSec);
-    // One filter bar, as on the business pages: section, class-or-student toggle, then the student.
-    const ic = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`, IC = { sec: '<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>', stu: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' };
-    const head = `<div class="sj-pick">${secs.length > 1 ? `<label class="sj-fld">${ic(IC.sec)}<select id="sj-sec" aria-label="Section">${secs.map((k) => `<option value="${k}"${k === jSec ? " selected" : ""}>${secLabel(k)}${isCT ? (k === home ? " · my class" : " · " + sj(k)) : ""}</option>`).join("")}</select></label>` : `<span class="sj-fld fixed">${ic(IC.sec)}<b>${secLabel(jSec)}</b></span>`}<div class="sj-seg" role="group" aria-label="Class or student"><button type="button" data-jmode="class" class="${jWho === "class" ? "on" : ""}" aria-pressed="${jWho === "class"}">Class</button><button type="button" data-jmode="stu" class="${jWho !== "class" ? "on" : ""}" aria-pressed="${jWho !== "class"}">Student</button></div>${jWho !== "class" ? `<label class="sj-fld">${ic(IC.stu)}<select id="sj-who" aria-label="Student">${sec.students.map((v) => `<option value="${v.roll}"${+jWho === v.roll ? " selected" : ""}>${String(v.roll).padStart(2, "0")} · ${S.esc(v.name)}</option>`).join("")}</select></label>` : ""}${subj ? `<span class="sj-tag">${S.esc(subj)} only</span>` : ""}</div>`;
+    const only = subj ? [subj] : undefined, card = S.$("#tc-res");
+    if (jWho === "class") S.resultCard(card, { first: secLabel(jSec) }, { cls: true, data: S.journeyClass(sec, only) });
+    else { const me = S.studentIn(sec, jWho); S.resultCard(card, me, { data: only ? S.journey(me, { only }) : undefined, foot: `<div class="sv-acts">${isCT && jSec === home && S.examsSoFar().length ? `<button class="btn btn-ghost btn-sm" type="button" data-rc1="${me.roll}">Report card</button>` : ""}<button class="btn btn-ghost btn-sm" type="button" data-yr-sheet="${me.roll}">One-page summary</button></div>` }); }
+    S.$("#tc-sj-s").textContent = jWho === "class" ? "Tap a test to see each student's mark" : "Every test in order, as the parents see it";
     if (jWho === "class") {
-      S.renderJourney(box, { first: secLabel(jSec), key: "cls:" + jSec, sec, cls: sec.cls }, { cls: true, data: S.journeyClass(sec, subj ? [subj] : undefined), head, subj, onStudent: (r) => { jWho = r; renderYear(); },
+      S.renderJourney(box, { first: secLabel(jSec), key: "cls:" + jSec, sec, cls: sec.cls }, { cls: true, data: S.journeyClass(sec, subj ? [subj] : undefined), subj, onStudent: (r) => { jWho = r; renderYear(); },
         title: `${secLabel(jSec)}'s year so far${subj ? " · " + subj : ""}`, sub: `Every ${subj ? subj + " " : ""}test this session, in order. Each bar is the class average; tap one to see every student's mark.` });
     } else {
       const me = S.studentIn(sec, jWho);
-      S.renderJourney(box, me, { data: subj ? S.journey(me, { only: [subj] }) : undefined, head, subj, title: `${me.name}'s year so far`, sub: `Roll ${String(me.roll).padStart(2, "0")} · ${secLabel(jSec)} · ${subj ? `${subj} only, as on the card ${me.first}'s parents see` : `the same card ${me.first}'s parents see`}.`,
+      S.renderJourney(box, me, { data: subj ? S.journey(me, { only: [subj] }) : undefined, subj, title: `${me.name}'s year so far`, sub: `Roll ${String(me.roll).padStart(2, "0")} · ${secLabel(jSec)} · ${subj ? `${subj} only, as on the card ${me.first}'s parents see` : `the same card ${me.first}'s parents see`}.`,
         foot: isCT && jSec === home && S.examsSoFar().length ? `<button class="btn btn-ghost btn-sm" type="button" data-rc1="${me.roll}">Report card</button>` : "" });
     }
   }
   document.addEventListener("change", (e) => {
-    if (e.target.id === "sj-sec") { jSec = e.target.value; jWho = "class"; renderYear(); renderTX(); S.$("#tc-h1").textContent = ctv() ? "My class · " + secLabel(home) : `${sj(jSec)} · ${secLabel(jSec)}`; }
+    if (e.target.id === "sj-sec") { jSec = e.target.value; jWho = "class"; renderYear(); renderTX(); }
     if (e.target.id === "sj-who") { jWho = e.target.value === "class" ? "class" : +e.target.value; renderYear(); }
   });
   document.addEventListener("click", (e) => { const m = e.target.closest("[data-jmode]"); if (!m) return; const next = m.dataset.jmode === "class" ? "class" : jWho === "class" ? (S.atRisk(isCT ? null : [SUBJ])[0] || {}).s?.roll || S.sectionByKey(jSec).students[0].roll : jWho; if (next !== jWho) { jWho = next; renderYear(); } });
@@ -1871,7 +1851,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   }
   // The quarter's collection, week by week (sample), and what this week brought in.
   function feeCurve() {
-    const start = { Q1: "2026-04-01", Q3: "2026-10-01", Q4: "2027-01-01" }[F.q] || "2026-10-01";
+    const start = { Q1: "2026-04-01", Q3: "2026-10-01", Q4: S.PHASE === "mid" ? "2026-11-10" : "2027-01-01" }[F.q] || "2026-10-01";
     const weeks = Math.max(2, Math.ceil((S.today - new Date(start + "T00:00")) / 864e5 / 7));
     const pts = Array.from({ length: weeks + 1 }, (_, k) => Math.round(F.pct * (1 - Math.pow(1 - k / weeks, 1.7))));
     return { pts, week: pts[weeks] - pts[weeks - 1], weeks, start };
@@ -1895,16 +1875,13 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     const cover = S.coverToday(), done = (S.state.cover || {})[S.todayKey] || {}, toCover = cover.filter((r) => !done[r.id]).length;
     const pend = S.pendingNotices ? S.pendingNotices() : [], missing = S.FACTS.filter(([k]) => !(S.state.site.facts[k] || "").trim()).length;
     const upcoming = S.state.notices.filter((n) => n.date >= S.todayKey).length;
-    const line = S.$("#p-line");
-    line.style.setProperty("--c", today === null ? "var(--warn)" : today >= 90 ? "var(--green)" : "var(--warn)");
-    S.paint(line, `<i></i><span>${today === null ? "<b>No class has marked attendance yet.</b>" : `<b>${today}% of students are in today</b>${S.PHASE === "mid" ? ", and 84 of 88 staff" : ""}.`} ${notMarked.length ? `${notMarked.length} section${notMarked.length === 1 ? " hasn't" : "s haven't"} marked yet.` : "Every section has marked."}</span>`);
     if (role === "principal") pend.forEach((p) => N2.push({ tone: "gold", icon: PI.notices, t: `Approve: ${S.esc(p.n.title)}`, sub: `From ${S.esc(p.by || "the office")}; it goes out when you approve`, act: "Review", go: "notices" }));
     if (notMarked.length && S.today.getDay()) N2.push({ tone: "red", icon: PI.attendance, t: `${notMarked.length} section${notMarked.length === 1 ? " hasn't" : "s haven't"} marked attendance`, sub: notMarked.slice(0, 6).join(", ") + (notMarked.length > 6 ? " and more" : ""), act: "See", go: "attendance" });
     if (low.length) N2.push({ tone: "warn", icon: PI.attendance, t: `${low.length === 1 ? S.classLabel(low[0]) + " is" : low.length + " classes are"} under the 90% target today`, sub: low.map((c) => `${S.classLabel(c)} ${vals[classes.indexOf(c)]}%`).join(", "), act: "See", go: "attendance" });
     if (toCover) N2.push({ tone: "red", icon: PI.staff, t: `${toCover} period${toCover === 1 ? "" : "s"} to cover today`, sub: `${S.leaveToday().map((l) => S.esc(l.name)).join(" and ")} ${S.leaveToday().length === 1 ? "is" : "are"} on leave`, act: "Assign", go: "staff" });
     // Leave teachers asked for: the principal approves.
     const lvWait = S.staffReqs ? S.staffReqs().filter((r) => r.status === "waiting") : [];
-    lvWait.forEach((r) => N2.push({ tone: "gold", icon: PI.staff, t: `Leave request: ${S.esc(r.name)}`, sub: `${S.esc(r.kind)} leave, ${r.from === r.to ? shortD(r.from) : shortD(r.from) + " to " + shortD(r.to)}${role === "principal" ? "" : " · waiting for the principal"}`, act: role === "principal" ? "Review" : "See", go: "staff" }));
+    lvWait.forEach((r) => N2.push({ tone: "gold", icon: PI.staff, t: `Leave request: ${S.esc(r.name)}`, sub: `${S.esc(r.kind)} leave, ${r.from === r.to ? shortD(r.from) : shortD(r.from) + " to " + shortD(r.to)}${role === "principal" ? "" : " · waiting for the principal"}`, act: role === "principal" ? "Review" : "See", go: "staff/leave" }));
     // The office: cover still open for approved leave in the days ahead, and exam duty to assign or send.
     if (role === "admin" && S.coverOn) {
       let d = S.today; for (let i = 0; i < 5; i++) { d = S.nextSchoolDay(d, 1); const k = S.iso(d), lv = S.leaveOn(k).filter((l) => l.req), dn = (S.state.cover || {})[k] || {};
@@ -1923,34 +1900,45 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     if (role === "admin" && missing) N2.push({ tone: "slate", icon: PI.website, t: `${missing} school details still missing on the website`, sub: "Phone, email, timings and more", act: "Add", go: "website/facts" });
     if (role === "admin" && upcoming) N2.push({ tone: "slate", icon: PI.notices, t: `${upcoming} notices coming up on the website`, sub: "Check the dates are right", act: "Check", go: "notices" });
     S.setNeeds(N2, { empty: "Nothing needs you right now." });
+    S.todo(S.$("#p-todo"), N2, { empty: "Nothing is waiting for you right now." });
 
-    // The school today in four rings; each opens its page.
-    const secN = S.allSections().length, inN = secN - notMarked.length, covN = cover.length, upN = (n, of) => `<span data-up="${n}">${n}</span><small>/${of}</small>`;
-    S.paint(S.$("#p-pulse"), [
-      { go: "attendance", v: today ?? 0, text: today === null ? "–" : undefined, tone: today === null ? "var(--line)" : today >= 90 ? "var(--green)" : "var(--gold)", l: "Students in", s: today === null ? "Not marked yet" : today >= 90 ? "Above the 90% target" : "Under the 90% target" },
-      { go: "attendance", v: (inN / secN) * 100, text: upN(inN, secN), tone: "var(--royal)", l: "Sections marked", s: notMarked.length ? `${notMarked.length} still to mark` : "Every section" },
-      { go: "staff", v: covN ? ((covN - toCover) / covN) * 100 : 100, text: covN ? upN(covN - toCover, covN) : "–", tone: toCover ? "var(--accent)" : "var(--green)", l: "Periods covered", s: covN ? `${S.leaveToday().length} teachers on leave` : "Nobody away" },
-      { go: "fees", v: F.pct, tone: "var(--gold)", l: `${F.q} fees in`, s: S.PHASE === "end" ? "Nearly settled" : `Due ${S.fmt(F.due)}` }
-    ].map((r, i) => `<button type="button" class="pl" data-go="${r.go}" style="--i:${i}">${S.ringHTML(r.v, { tone: r.tone, text: r.text })}<span class="pl-t"><b>${r.l}</b><span>${r.s}</span></span></button>`).join(""));
-
-    const rs0 = () => S.routes().some((r) => (r.pending || []).length);
-    const passes = S.state.passes.filter((p) => p.date === S.todayKey).length, vis = (S.state.visitors[S.todayKey] || []).length;
-    const watchN = S.$$("#watch .li, #watch button.li").length;
-    const nextEx = S.state.exams.filter((e) => e.published && Object.values(e.papers).flat().some((p) => p.date >= S.todayKey)).sort((a, b) => (S.examSpan(a).from < S.examSpan(b).from ? -1 : 1))[0];
-    S.paint(S.$("#p-tiles"), S.tilesHTML([
-      { go: "attendance", icon: PI.attendance, tone: "green", name: "Attendance", line: today === null ? "Not marked yet" : `${today}% present today`, flag: today !== null && today < 90, main: true, bars: byDay, barsOpt: { lo: 80, hi: 100, ref: 90 } },
-      { go: "staff", icon: PI.staff, tone: "royal", name: "Staff and cover", main: true, big: toCover, unit: toCover === 1 ? " period to cover" : " to cover", line: toCover ? `${toCover} period${toCover === 1 ? "" : "s"} to cover` : S.PHASE === "mid" ? "84 of 88 present · all covered" : "All periods covered", flag: toCover > 0 },
-      { go: "ttschool", grp: "Teaching", icon: PI.timetable, tone: "teal", name: "Timetable", line: `${S.TEACHERS.length} teachers, 4 to 5 classes each<span class="pg-sub">Who's free when · every class's week · exam duty</span>` },
-      { go: "fees", icon: PI.fees, tone: "gold", name: "Fees", line: `${F.pct}% of ${F.q} collected`, m: F.pct, main: true, big: F.pct, unit: "%" },
-      { go: "classes", icon: PI.classes, tone: "teal", name: "Classes", main: true, big: S.PHASE === "mid" ? watchN : S.allSections().length, unit: S.PHASE === "mid" ? " to watch" : " sections", line: S.PHASE === "start" ? `${roll.toLocaleString("en-IN")} students in ${S.allSections().length} sections` : S.PHASE === "end" ? "Results by class and toppers" : `${watchN} section${watchN === 1 ? "" : "s"} to watch` },
-      { go: "admissions", grp: "School office", icon: PI.admissions, tone: "accent", name: "Admissions", line: fresh ? `${fresh} new to call · ${enq.length} this season` : `${enq.length} enquiries this season`, count: fresh },
-      { go: "exams", grp: "Teaching", icon: PI.exams, tone: "slate", name: "Exams", line: nextEx ? `${S.esc(nextEx.name)}${S.examSpan(nextEx).from > S.todayKey ? " from " + S.fmt(S.examSpan(nextEx).from) : " on now"}` : "Datesheets for every class" },
-      { go: "notices", grp: "School office", icon: PI.notices, tone: "accent", name: "Notices", line: role === "principal" && pend.length ? `${pend.length} waiting for you` : `${upcoming} coming up`, flag: role === "principal" && pend.length > 0, count: role === "principal" ? pend.length : 0 },
-      { go: "gate", grp: "School office", icon: PI.gate, tone: "teal", name: "Gate", line: `${passes} one-off pick-up${passes === 1 ? "" : "s"} · ${vis} visitor${vis === 1 ? "" : "s"} today` },
-      { go: "transport", grp: "School office", icon: S.NAV_ICONS.transport, tone: "gold", name: "Transport", line: (() => { const rs = S.routes(), on = rs.filter((r) => S.busLive(r.id)).length, sug = rs.reduce((a, r) => a + (r.pending || []).length, 0); return `${rs.length} routes · ${on ? `${on} bus${on === 1 ? "" : "es"} on the road` : "no bus on the road now"}${sug ? ` · ${sug} stop${sug === 1 ? "" : "s"} suggested` : ""}`; })(), flag: rs0() },
-      { go: "log", grp: "School office", icon: PI.log, tone: "slate", name: "Activity log", line: `${(S.state.activity || []).length} entries, sealed` },
-      { go: "website", grp: "School office", icon: PI.website, tone: "royal", name: "Website", line: missing ? `${missing} details still to add` : "Up to date", flag: role === "admin" && missing > 0 }
+    // The school today in three plain lines; each opens its page.
+    const mid = S.PHASE === "mid", away = S.leaveToday().length;
+    S.paint(S.$("#p-facts"), S.facts([
+      { go: "attendance", icon: PI.attendance, tone: today === null || today < 90 ? "gold" : "green", t: today === null ? "Attendance isn't in yet" : `${Math.round(today)}% of students are in`, sub: notMarked.length ? `${notMarked.length} section${notMarked.length === 1 ? "" : "s"} still to mark` : "Every section has marked", bar: today ?? 0 },
+      { go: "staff", icon: PI.staff, tone: "royal", t: mid ? "84 of 88 staff are in" : away ? `${away} teacher${away === 1 ? " is" : "s are"} on leave` : "No teacher is on leave", sub: toCover ? `${toCover} period${toCover === 1 ? "" : "s"} to cover` : "Every period is covered" },
+      { go: "fees", icon: PI.fees, tone: "gold", t: `${F.pct}% of ${F.q} fees are in`, sub: `${F.families.toLocaleString("en-IN")} families yet to pay`, bar: F.pct }
     ]));
+
+    const watchN = S.$$("#watch .li").length, msgN = S.talkUnread ? S.talkUnread() : 0;
+    const sug = S.routes().some((r) => (r.pending || []).length), rs = S.routes().filter((r) => S.busLive(r.id)).length;
+    S.paint(S.$("#p-tiles"), S.bigTiles([
+      { go: "attendance", icon: PI.attendance, tone: "green", name: "Attendance", line: today === null ? "<b>Not marked yet</b>" : `<b>${Math.round(today)}%</b> present`, flag: today === null },
+      { go: "staff", icon: PI.staff, tone: "royal", name: "Staff", line: toCover ? `<b>${toCover} to cover</b>` : "All covered", flag: toCover > 0 },
+      { go: "fees/follow", icon: PI.fees, tone: "gold", name: "Fees", line: `<b>${F.families.toLocaleString("en-IN")}</b> yet to pay` },
+      { go: "messages", icon: PI.messages, tone: "teal", name: "Messages", line: msgN ? `<b>${msgN} new</b>` : "All read", count: msgN || "" },
+      { go: "notices", icon: PI.notices, tone: "accent", name: "Notices", line: role === "principal" && pend.length ? `<b>${pend.length} to approve</b>` : `<b>${upcoming}</b> coming up`, count: role === "principal" ? pend.length || "" : "" },
+      { go: "classes", icon: PI.classes, tone: "slate", name: "Classes", line: S.PHASE === "end" ? "Results and toppers" : `<b>${watchN || S.allSections().length}</b> ${watchN ? "to look at" : "sections"}` }
+    ]));
+    S.paint(S.$("#p-apps"), S.launch("More", [
+      { go: "ttschool", icon: PI.timetable, tone: "teal", name: "Timetable" },
+      { go: "exams", icon: PI.exams, tone: "royal", name: "Exams" },
+      { go: "admissions", icon: PI.admissions, tone: "accent", name: "Admissions", count: fresh || "" },
+      { go: "gate", icon: PI.gate, tone: "green", name: "Gate" },
+      { go: "transport", icon: PI.transport, tone: "gold", name: rs ? `Transport` : "Transport", count: sug ? "!" : "" },
+      { go: "website", icon: PI.website, tone: "royal", name: "Website", count: role === "admin" && missing ? missing : "" },
+      { go: "log", icon: PI.log, tone: "slate", name: "Activity log" }
+    ]));
+    S.comingUp();
+    // Attendance page: the answer first, then the sections to call and the classes under the target.
+    S.paint(S.$("#pa-now"), `<div class="card sv-att"><div class="sv-big">${S.ringHTML(today ?? 0, { tone: today === null ? "var(--line)" : today >= 90 ? "var(--green)" : "var(--gold)", text: today === null ? "–" : `${Math.round(today)}%` })}<div><h2>${today === null ? "Not marked yet" : "Students in today"}</h2><p class="sv-vs">${notMarked.length ? `${notMarked.length} section${notMarked.length === 1 ? "" : "s"} still to mark` : "Every section has marked"}</p></div></div>
+      ${notMarked.length ? `<h3 class="sv-k">Not marked yet</h3><div class="sv-tags">${S.allSections().filter((x) => S.todayPct(x) === null).map((x) => `<button type="button" data-sec="${x.cls}-${x.sec}"><b>${nameOf(x)}</b><span>${S.esc(x.teacher)}</span></button>`).join("")}</div>` : ""}
+      ${low.length ? `<h3 class="sv-k">Under 90% today</h3><div class="sv-tags low">${low.map((c) => { const w = secsOf(c).filter((x) => S.todayPct(x) !== null).sort((a, b) => S.todayPct(a) - S.todayPct(b))[0]; return `<button type="button" data-sec="${w.cls}-${w.sec}"><b>${S.classLabel(c)}</b><span>${vals[classes.indexOf(c)]}% present</span></button>`; }).join("")}</div>` : ""}
+      ${!notMarked.length && !low.length ? `<p class="sv-note">Every section has marked, and every class is at 90% or more.</p>` : ""}</div>`);
+    // Fees page: what is in, what is left, and the one thing to do.
+    S.paint(S.$("#pf-now"), `<div class="card sv-att"><div class="sv-big">${S.ringHTML(F.pct, { tone: "var(--green)", text: `${F.pct}%` })}<div><h2>${F.q} fees collected</h2><p class="sv-vs">${F.got} of ${F.of} · ${S.PHASE === "end" ? "was due" : "due"} ${S.fmt(F.due)}</p></div></div><div class="sv-two"><p><span>Families yet to pay</span><b>${F.families.toLocaleString("en-IN")}</b></p><p><span>Paid online</span><b>${F.upi}%</b></p></div><button type="button" class="btn btn-primary btn-block" data-go="fees/follow" style="margin-top:18px">See who to remind</button></div>`);
+    const adm = enq.filter((e) => e.status === "Admitted").length;
+    S.$("#adm-line").innerHTML = `<b>${enq.length} families</b> have asked this season. ${fresh ? `<b>${fresh} new</b> to call.` : "None left to call."} ${adm} admitted.`;
   }
 
   // ---------- Charts to pick through ----------
@@ -1977,7 +1965,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
         note: `<b>₹${got.toFixed(2)} Cr</b> of ₹${total.toFixed(2)} Cr is in, ${gap === 0 ? "level with" : `${Math.abs(gap)} points ${gap > 0 ? "ahead of" : "behind"}`} the school's ${F.pct}%. ₹${(total - got).toFixed(2)} Cr is still to come.`,
         acts: gap < 0 ? `<button class="btn btn-ghost btn-sm" type="button" data-go="fees/follow">Families to remind</button>` : "" }; });
     const worst = [...items].sort((a, b) => a.v - b.v)[0];
-    S.$("#pf-x-h").textContent = `${F.q} · by wing`;
+    
     S.explore(S.$("#pf-x"), { kind: "bars", lo: 0, hi: 100, items, sel: worst.k, label: "Fee collection by wing",
       head: `<b>${F.pct}%</b> of the ${F.q} fees are in (${F.got} of ${F.of}). <b>${worst.label}</b> is furthest behind at ${worst.v}%.`,
       key: `<span><i style="background:var(--green)"></i>At or ahead of the school</span><span><i style="background:var(--gold)"></i>Just behind</span><span><i style="background:var(--accent)"></i>More than 4 behind</span><span><i style="background:var(--ink);width:3px;border-radius:1px"></i>School-wide ${F.pct}%</span>` });
@@ -1985,7 +1973,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   document.addEventListener("sjs:view", (e) => { if (e.detail === "overview") render(); });
   S.renderHubAgain = render; // after a leave request is decided, the tray and tiles catch up
   // Where the school day is, after the date: the period on now, break, or the day done.
-  const clockLine = () => { const c = S.schoolClock(); return !c.live || c.before ? "" : c.after ? " · School's over for today" : c.brk ? " · Break, until 10:50" : c.cur >= 0 ? ` · Period ${c.cur + 1} of ${c.n}, until ${S.ENDS[c.cur]}` : ""; };
+  const clockLine = () => { const c = S.schoolClock(); return !c.live || c.before ? "" : c.after ? " · School's over" : c.brk ? " · Break, until 10:50" : c.cur >= 0 ? ` · Period ${c.cur + 1} of ${c.n}, until ${S.ENDS[c.cur]}` : ""; };
   setInterval(() => { if (!document.hidden && document.body.classList.contains("on-hub")) S.$("#p-today-line").textContent = S.fmtLong(S.today) + clockLine(); }, 30000);
 
   // ---------- The ring switches on the school pages, as on the teacher's and parent's ----------
@@ -1998,6 +1986,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     ring("patt-glance", today ?? 0, today === null ? "–" : Math.round(today), today === null ? "Not marked yet" : "Present today, school-wide");
     ring("patt-more", wk ?? 0, wk ?? "–", "Average, last six school days");
     ring("pfee-glance", F.pct, F.pct, `${F.q} collected`);
+    { const op = S.coverToday().filter((r) => !((S.state.cover || {})[S.todayKey] || {})[r.id]).length, lw = S.staffReqs ? S.staffReqs().filter((r) => r.status === "waiting").length : 0; ring("pst-cover", 0, op || "✓", ""); ring("pst-leave", 0, lw || "✓", ""); }
     ring("pfee-follow", F.pct, F.families || "✓", F.families ? "Families yet to pay" : "Everyone has paid");
     const watchN = S.$$("#watch .li").length, secN = S.allSections().length;
     ring("pcls-watch", ((secN - watchN) / secN) * 100, watchN || "✓", watchN ? `Section${watchN === 1 ? "" : "s"} to look at` : "Nothing to watch");
@@ -2018,8 +2007,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
     const missing = S.FACTS.filter(([k]) => !(S.state.site.facts[k] || "").trim()).length;
     const upcoming = S.state.notices.filter((n) => n.date >= S.todayKey).length;
     S.$("#p-today-line").textContent = S.fmtLong(S.today) + clockLine();
-    S.$("#brief").innerHTML = S.brief();
-    const b1 = S.$("#brief li"); S.$("#brief-1").textContent = b1 ? b1.textContent : "";
+    if (S.$("#brief")) { S.$("#brief").innerHTML = S.brief(); const b1 = S.$("#brief li"); S.$("#brief-1").textContent = b1 ? b1.textContent : ""; }
     const enq = S.state.enquiries, fresh = enq.filter((e) => e.status === "New").length;
     const today = S.schoolToday(), roll = S.allSections().reduce((a, x) => a + x.students.length, 0);
     // Trend lines: the school's last six school days, the quarter's collection week by week,
@@ -2077,7 +2065,7 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
       <div class="card stat"><span class="lbl">Nursery</span><div class="num">${byCls("Nursery")}</div><div class="foot">${enq.length ? Math.round((byCls("Nursery") / enq.length) * 100) : 0}% of enquiries</div>${S.meter(enq.length ? (byCls("Nursery") / enq.length) * 100 : 0, { tone: "var(--royal)" })}</div>
       <div class="card stat"><span class="lbl">Class XI</span><div class="num">${byCls("Class XI")}</div><div class="foot">${enq.length ? Math.round((byCls("Class XI") / enq.length) * 100) : 0}% of enquiries</div>${S.meter(enq.length ? (byCls("Class XI") / enq.length) * 100 : 0, { tone: "var(--teal)" })}</div>
       ${kp.enq}`;
-    S.$("#adm-tbl").innerHTML = `<thead><tr><th>Child</th><th>Class</th><th>Parent</th><th>Phone</th><th>Received</th><th>Status</th></tr></thead><tbody>` + enq.map((e, i) => `<tr><td><span class="adm-who"><span class="avatar soft">${S.esc(e.child.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span><span><b>${S.esc(e.child)}</b>${e.fresh ? ' <span class="pill red">From website</span>' : ""}${e.note ? `<div class="muted" style="font-size:13.5px">${S.esc(e.note)}</div>` : ""}</span></span></td><td>${S.esc(e.cls)}</td><td>${S.esc(e.parent)}</td><td class="mono" style="font-size:13.5px">${S.esc(e.phone)}</td><td>${S.fmt(e.at)}</td><td><select class="input adm-st" data-enq="${i}" style="--st:${(STAGES.find(([st]) => st === e.status) || ["", "var(--slate)"])[1]};min-height:36px;padding:4px 34px 4px 12px;font-size:14px;width:auto">${["New", "Called", "Visit booked", "Form given", "Admitted"].map((s) => `<option ${s === e.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("") + "</tbody>";
+    S.$("#adm-tbl").innerHTML = `<thead><tr><th>Child</th><th>Class</th><th>Parent</th><th>Phone</th><th>Received</th><th>Status</th></tr></thead><tbody>` + enq.map((e, i) => `<tr><td><span class="adm-who"><span class="avatar soft">${S.esc(e.child.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</span><span><b>${S.esc(e.child)}</b>${e.fresh ? ' <span class="pill red">From website</span>' : ""}${e.note ? `<div class="muted" style="font-size:13.5px">${S.esc(e.note)}</div>` : ""}</span></span></td><td>${S.esc(e.cls)}</td><td>${S.esc(e.parent)}</td><td class="ad-ph"><a href="tel:${S.esc(String(e.phone).replace(/[^+\d]/g, ""))}">${S.esc(e.phone)}</a></td><td>${S.fmt(e.at)}</td><td><select class="input adm-st" data-enq="${i}" style="--st:${(STAGES.find(([st]) => st === e.status) || ["", "var(--slate)"])[1]};min-height:36px;padding:4px 34px 4px 12px;font-size:14px;width:auto">${["New", "Called", "Visit booked", "Form given", "Admitted"].map((s) => `<option ${s === e.status ? "selected" : ""}>${s}</option>`).join("")}</select></td></tr>`).join("") + "</tbody>";
 
     // Pipeline: one column per stage, with a step forward on each card.
     S.paint(S.$("#funnel"), STAGES.map(([st, tone]) => { const n = enq.filter((e) => e.status === st).length; return `<div style="--n:${Math.max(n, 0.6)};--t:${tone}"${S.tipAttr(`${n} ${n === 1 ? "family" : "families"}`, st)}><b>${n}</b>${st}</div>`; }).join(""));
@@ -2435,24 +2423,24 @@ SJS.only("teacher", ["js/staffroom.js?v=3"]);
   S.mountAI("principal");
 })();
 </script>
-<script src="js/office.js?v=15"></script>
+<script src="js/office.js?v=16"></script>
 <script>
-SJS.only("principal admin", ["js/desk.js?v=7"]);
-SJS.only("teacher", ["js/corner.js?v=7", "js/attrack.js?v=1", "js/ttteach.js?v=6"]);
+SJS.only("principal admin", ["js/desk.js?v=8"]);
+SJS.only("teacher", ["js/corner.js?v=8", "js/attrack.js?v=1", "js/ttteach.js?v=6"]);
 </script>
-<script src="js/ttschool.js?v=3"></script>
+<script src="js/ttschool.js?v=4"></script>
 <script>
-SJS.only("planner", ["js/ttsolve.js?v=1", "js/plan.js?v=1"]);
+SJS.only("planner", ["js/ttsolve.js?v=1", "js/plan.js?v=2"]);
 SJS.only("teacher", ["js/paperdoc.js?v=1", "js/qpaper.js?v=12"]);
-SJS.only("principal admin", ["js/transport.js?v=4"]);
+SJS.only("principal admin", ["js/transport.js?v=5"]);
 </script>
 <script src="js/talk.js?v=2"></script>
 <script src="js/select.js?v=4"></script>
 <script src="js/date.js?v=3"></script>
 <script src="js/portal.js?v=1"></script>
 <script src="js/upload.js?v=3"></script>
-<script src="js/feel.js?v=10"></script>
+<script src="js/feel.js?v=11"></script>
 <script src="js/ease.js?v=7"></script>
-<script src="js/case.js?v=3"></script>
+<script src="js/case.js?v=4"></script>
 </body>
 </html>

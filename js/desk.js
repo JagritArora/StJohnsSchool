@@ -22,9 +22,9 @@
     const left = rows.filter((r) => !done[r.id]).length, picks = bestPicks(rows, done);
     const strip = `<div class="cv-days" role="group" aria-label="Day">${days.map((k) => { const rs = S.coverOn(k), dn = (S.state.cover[k] || {}), open = rs.filter((r) => !dn[r.id]).length;
       return `<button type="button" class="${k === cvDay ? "on" : ""}" data-cv-day="${k}" aria-pressed="${k === cvDay}"><b>${k === S.todayKey ? "Today" : S.fmt(k, { weekday: "short" })}</b><span>${S.fmt(k, { day: "numeric", month: "short" })}</span><small class="${open ? "warn" : ""}">${rs.length ? (open ? `${open} open` : "covered") : "none"}</small></button>`; }).join("")}</div>`;
-    S.paint(S.$("#d-cover"), `<div class="card-h"><h2>Periods to cover ${esc(dayName(cvDay))}</h2><span class="right pill ${left ? "warn" : "green"}">${left ? `${left} to assign` : "All covered"}</span>${Object.keys(picks).length > 1 ? `<button type="button" class="cv-best cv-all" data-cv-all>${CHK}Assign all ${Object.keys(picks).length} suggested</button>` : ""}</div>` + strip +
-      (rows.length ? `<div class="list">${rows.map((r) => { const a = done[r.id]; return `<div class="li cv-li${a ? " on" : ""}" data-cv-row="${esc(r.id)}"><span class="sq ${a ? "green" : "warn"} cv-p">P${r.p + 1}</span><div class="t"><b>${esc(S.secName(r.key))} · ${esc(r.subj)} · ${r.time}</b><span>${a ? `Covered by ${esc(a)}` : `Usually ${esc(r.teacher)}`}</span></div>
-        <div class="cv-do">${!a && picks[r.id] ? `<button type="button" class="cv-best" data-cv-best="${esc(r.id)}" title="${esc(picks[r.id].subject)}${picks[r.id].same ? ", same subject" : ""} · ${picks[r.id].load} periods that day">${CHK}${esc(short(picks[r.id].name))}</button>` : ""}<label class="cv-pick"><span class="sr-only">Cover teacher</span><select data-cv="${esc(r.id)}"><option value="">${a ? "Change" : "Assign"}</option>${r.free.map((f) => `<option value="${esc(f.name)}"${a === f.name ? " selected" : ""}>${esc(f.name)} · ${esc(f.subject)}${f.same ? ", same subject" : ""} · ${f.load} periods that day</option>`).join("")}</select></label></div></div>`; }).join("")}</div>
+    S.paint(S.$("#d-cover"), `<div class="card-h"><h2>Periods to cover ${esc(dayName(cvDay))}</h2><span class="right pill ${left ? "warn" : "green"}">${left ? `${left} to assign` : "All covered"}</span></div>` + strip + (Object.keys(picks).length > 1 ? `<button type="button" class="btn btn-primary btn-block cv-go" data-cv-all>Assign all ${Object.keys(picks).length} suggested teachers</button>` : "") +
+      (rows.length ? `<div class="list">${rows.map((r) => { const a = done[r.id]; return `<div class="li cv-li${a ? " on" : ""}" data-cv-row="${esc(r.id)}"><span class="sq ${a ? "green" : "warn"} cv-p">P${r.p + 1}</span><div class="t"><b>${esc(S.secName(r.key))} · ${esc(r.subj)}</b><span>${r.time} · ${a ? `<b class="cv-by">${esc(a)}</b> takes it` : `for ${esc(r.teacher)}`}</span></div>
+        <div class="cv-do">${!a && picks[r.id] ? `<button type="button" class="cv-best" data-cv-best="${esc(r.id)}" title="${esc(picks[r.id].subject)}${picks[r.id].same ? ", same subject" : ""} · ${picks[r.id].load} periods that day">Assign ${esc(short(picks[r.id].name))}</button>` : ""}<label class="cv-pick"><span class="sr-only">Cover teacher</span><select data-cv="${esc(r.id)}"><option value="">${a ? "Change" : "Other…"}</option>${r.free.map((f) => `<option value="${esc(f.name)}"${a === f.name ? " selected" : ""}>${esc(f.name)} · ${esc(f.subject)}${f.same ? ", same subject" : ""} · ${f.load} periods that day</option>`).join("")}</select></label></div></div>`; }).join("")}</div>
         <p class="muted cv-note">Suggestions are teachers free in that period who take cover: the same subject first, then whoever has the lightest day. The teacher sees it on their home page and timetable.</p>` : `<p class="muted">No periods to cover ${esc(dayName(cvDay))}.</p>`));
     const pool = S.TEACHERS.filter((t) => !away.some((a) => a.name === t.name));
     // Leave teachers asked for: waiting ones first, then the last few decided.
@@ -109,11 +109,11 @@
   const stOf = (f) => { const s = S.feeStateOf(f.key); return s.paid ? "paid" : s.promise ? "promised" : (s.reminded || []).length || f.late ? "reminded" : "none"; };
   function renderFees() {
     const fs = S.feeFamilies(), F = S.FEE_NOW, n = (k) => fs.filter((f) => stOf(f) === k).length;
-    S.paint(S.$("#d-fees"), `<div class="card-h"><h2>${F.q} fees: families yet to pay</h2><span class="right muted" style="font-size:13.5px">${F.families} families in all · ${fs.length} shown as a sample</span></div>
+    S.paint(S.$("#d-fees"), `<div class="card-h"><h2>Families yet to pay</h2><span class="right muted" style="font-size:14px">${F.families} in all · ${fs.length} shown</span></div>
       <div class="ff-sum">${Object.entries(FS).map(([k, [l, t]]) => `<span><i class="sq ${t}">${n(k)}</i>${l}</span>`).join("")}</div>
       <div class="list">${fs.map((f) => { const s = S.feeStateOf(f.key), k = stOf(f), rem = (s.reminded || []).length + f.late;
-        return `<div class="li ff-li" data-ff-row="${f.key}"><span class="avatar soft">${ini(f.name)}</span><div class="t"><b>${esc(f.name)} · ${esc(S.secName(f.label))} · ${S.rupee(f.amount)}</b><span><span class="pill ${FS[k][1]}">${FS[k][0]}${k === "promised" ? " by " + S.fmt(s.promise, { day: "numeric", month: "short" }) : ""}</span>${rem ? ` ${rem} reminder${rem > 1 ? "s" : ""} so far` : ""}${s.note ? " · " + esc(s.note) : ""}</span></div>
-          ${k === "paid" ? "" : `<div class="ff-act"><button class="btn btn-ghost btn-sm" type="button" data-ff="remind" data-k="${f.key}">Remind</button><label class="ff-date"><span class="sr-only">Promised by</span><input type="date" data-ff-p="${f.key}" min="${S.todayKey}" value="${s.promise || ""}" title="Promised to pay by" /></label><button class="link-btn" type="button" data-ff="paid" data-k="${f.key}">Paid</button></div>`}</div>`; }).join("")}</div>
+        return `<div class="li ff-li" data-ff-row="${f.key}"><span class="avatar soft">${ini(f.name)}</span><div class="t"><b>${esc(f.name)}</b><span>${esc(S.secName(f.label))} · ${S.rupee(f.amount)}</span><span><span class="pill ${FS[k][1]}">${FS[k][0]}${k === "promised" ? " by " + S.fmt(s.promise, { day: "numeric", month: "short" }) : ""}</span>${rem > 1 ? ` ${rem} times` : ""}${s.note ? " · " + esc(s.note) : ""}</span></div>
+          ${k === "paid" ? "" : `<div class="ff-act"><button class="btn btn-ghost btn-sm" type="button" data-ff="remind" data-k="${f.key}">Remind</button><button type="button" class="ff-more" data-ff-more="${f.key}" aria-label="More for ${esc(f.name)}: paid, or a promised date" aria-haspopup="menu">⋯</button></div>`}</div>`; }).join("")}</div>
       <p class="muted cv-note">Reminders go by SMS and in the app. A promise date brings the family back to the top of this list the day after, if nothing has come in.</p>`);
   }
   const ff = (k) => S.state.feeFollow[k] || (S.state.feeFollow[k] = {});
@@ -122,6 +122,16 @@
     const k = b.dataset.k, f = S.feeFamilies().find((x) => x.key === k);
     if (b.dataset.ff === "remind") { (ff(k).reminded = ff(k).reminded || []).push(S.todayKey); S.save(); renderFees(); S.landed(S.$(`[data-ff-row="${k}"]`)); S.toast(`Sent a fee reminder to ${f.name}'s family`); }
     if (b.dataset.ff === "paid") { ff(k).paid = S.todayKey; S.save(); renderFees(); S.toast(`Marked paid at the counter: ${f.name}`); }
+  });
+  // Paid at the counter, or a date they promised: under the ⋯ of each family.
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ff-more]"); if (!b) return;
+    const k = b.dataset.ffMore, f = S.feeFamilies().find((x) => x.key === k), st = S.feeStateOf(k);
+    S.pop(b, `<p class="dot-h">${esc(f.name)}'s family</p><button type="button" data-pick="paid">Paid at the counter</button><p class="dot-s">Promised to pay by</p><div class="dot-when"><input type="date" min="${S.todayKey}" value="${st.promise || S.iso(S.addDays(S.today, 7))}" data-pick-text data-no-focus="1" aria-label="Promised date" /><button type="button" class="dot-ok" data-pick="date" data-pick-enter>Save</button></div>`, (p, v) => {
+      if (p === "paid") { ff(k).paid = S.todayKey; S.save(); renderFees(); S.toast(`Marked paid at the counter: ${f.name}`); return; }
+      if (!v) return true;
+      ff(k).promise = v; S.save(); renderFees(); S.landed(S.$(`[data-ff-row="${k}"]`)); S.toast(`Saved: ${f.name}'s family promised to pay by ${S.fmt(v, { day: "numeric", month: "long" })}`);
+    });
   });
   document.addEventListener("change", (e) => {
     const i = e.target.closest("[data-ff-p]"); if (!i || !i.value) return;
@@ -146,9 +156,13 @@
 
   // ---------- Notices waiting for approval ----------
   // Notices from the office go to the principal first; the principal's own go straight out.
-  if (!S.state.pending.length && S.PHASE === "mid") {
-    S.state.pending.push({ id: "pa1", by: "Mrs. Anita Joseph", at: S.fmt(S.todayKey) + ", 9:40 AM", status: "waiting", note: "",
-      n: { title: "Inter-house quiz, Classes VI to VIII", text: "The inter-house quiz is on Friday, 6 November, in the assembly hall. Each house sends four students; class teachers will pick them by Monday.", date: "2026-11-06", tag: "Event", level: "low", to: { cls: ["VI", "VII", "VIII"] }, web: true } });
+  if (S.PHASE === "mid") {
+    // The sample always sits a week or so ahead, whatever day the demo is opened.
+    const fri = S.nextSchoolDay(S.today, 6), day = S.fmt(S.iso(fri), { weekday: "long", day: "numeric", month: "long" });
+    const quiz = { title: "Inter-house quiz, Classes VI to VIII", text: `The inter-house quiz is on ${day}, in the assembly hall. Each house sends four students; class teachers will pick them by the day before.`, date: S.iso(fri), tag: "Event", level: "low", to: { cls: ["VI", "VII", "VIII"] }, web: true };
+    const p = S.state.pending.find((x) => x.id === "pa1");
+    if (p && p.status === "waiting" && p.n.date < S.todayKey) { p.n = quiz; p.at = S.fmt(S.todayKey) + ", 9:40 AM"; }
+    else if (!S.state.pending.length) S.state.pending.push({ id: "pa1", by: "Mrs. Anita Joseph", at: S.fmt(S.todayKey) + ", 9:40 AM", status: "waiting", note: "", n: quiz });
   }
   const submitBtn = S.$("#nt-form button[type=submit]");
   if (role === "admin" && submitBtn) submitBtn.textContent = "Send to the principal for approval";
@@ -177,7 +191,7 @@
     if (b.dataset.ap === "back") { p.status = "returned"; p.note = (S.$(`[data-ap-note="${p.id}"]`).value || "").trim(); S.save(); renderPending(); S.toast(`Returned to ${p.by}`, { done: true }); }
     if (b.dataset.ap === "pull") { S.state.pending.splice(S.state.pending.indexOf(p), 1); S.save(); renderPending(); S.toast("Withdrawn. The principal no longer sees it."); }
     if (b.dataset.ap === "edit") {
-      S.$("#nt-title").value = p.n.title; S.$("#nt-text").value = p.n.text; S.$("#nt-date").value = p.n.date; S.$("#nt-tag").value = p.n.tag;
+      { const t = S.$('[data-vt="ntc"] [data-v="new"]'); if (t) t.click(); } S.$("#nt-title").value = p.n.title; S.$("#nt-text").value = p.n.text; S.$("#nt-date").value = p.n.date; S.$("#nt-tag").value = p.n.tag;
       S.state.pending.splice(S.state.pending.indexOf(p), 1); S.save(); renderPending(); S.$("#nt-title").focus();
       S.toast("Back in the form. Change it, then send it for approval again.");
     }

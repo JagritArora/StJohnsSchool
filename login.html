@@ -24,9 +24,18 @@
   var m = function (e) { if (e.target.tagName === "IMG") e.target.classList.add("is-loaded"); };
   d.addEventListener("load", m, true); d.addEventListener("error", m, true); })(document);
 </script>
+<style>
+/* On a phone the form comes straight after a slim photo. */
+@media (max-width: 860px) {
+  .login-art { padding: 78px 20px 18px; } .login-art .brand { top: 18px !important; left: 18px !important; }
+  .login-art h2 { font-size: 23px; } .login-art p, .login-art .lg-feats, .login-art .lg-dots { display: none; }
+  .login-panel { padding-top: 14px; } .login-box { padding-top: 20px; } .login-box h1 { font-size: 29px; margin: 10px 0 4px; }
+  .login-box .input, .login-box input { font-size: 17px; } .login-box .btn { min-height: 52px; font-size: 17px; }
+}
+</style>
 </head>
 <body>
-<div class="proto-bar"><b>Prototype</b> · Any OTP or password works. <button data-reset style="background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0">Reset demo data</button></div>
+<div class="proto-bar"><b>Demo</b> · Any OTP or password works. <button data-reset style="background:none;border:0;color:inherit;font-weight:600;text-decoration:underline;cursor:pointer;padding:0">Reset demo data</button></div>
 <div class="login-wrap lg-play">
   <aside class="login-art">
     <div class="lg-slides" aria-hidden="true"><picture><source media="(max-width: 860px)" srcset="assets/photos/slide-7-800.webp" /><img src="assets/photos/slide-7.webp" alt="" class="on" /></picture><img data-src="assets/photos/slide-2.webp" alt="" /><img data-src="assets/photos/slide-5.webp" alt="" /><img data-src="assets/photos/slide-9.webp" alt="" /></div>
@@ -105,11 +114,11 @@
     <p class="lg-help">Trouble signing in? Call the office on <a href="tel:01292242097">0129 224 2097</a>, Monday to Saturday.</p>
   </main>
 </div>
-<script src="js/data.js?v=16"></script>
+<script src="js/data.js?v=17"></script>
 <script src="js/ttplan.js?v=2"></script>
-<script src="js/classes.js?v=16"></script>
+<script src="js/classes.js?v=17"></script>
 <script src="js/bus.js?v=5"></script>
-<script src="js/demo.js?v=5"></script>
+<script src="js/demo.js?v=6"></script>
 <script src="js/common.js?v=17"></script>
 <script>
 /* The photos take turns, slowly; the ribbon glint follows the pointer. */
@@ -198,6 +207,6 @@
 </script>
 <script src="js/select.js?v=4"></script>
 <script src="js/date.js?v=3"></script>
-<script src="js/case.js?v=3"></script>
+<script src="js/case.js?v=4"></script>
 </body>
 </html>

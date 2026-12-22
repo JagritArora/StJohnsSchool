@@ -42,6 +42,7 @@
   // sentences the pages say, and anything typed.
   const NOT = `.hn-b > h3, .hn-b > p, .hn-d, .hn-item h3, .hc-it, .nt > h3, .ns-li b, .cf-h b, .msg, .ct-last, .rem, .pipe-card > b, .pipe-card > span,
     .li .t > b, .li .t > span, .nf-t, .vp > ol:not([class]), .ap > b, .wk-d em, select#tr-n, .ai-log, .ai-ph, .ai-search, .need-t, .toast, .tip,
+    .sv-ft > span, .sv-dt > span, .sv-tl, .sv-p, .sv-vs, .sv-note, .fold > summary > span, .sv-todo.clear p, .sv-day small,
     .x-head, .x-detail > p, .demo-ids span, .lg-help, #qp-fname, .qp-outline ul, textarea, input, [contenteditable], [translate=no], #HOUT`;
   // Running sentences; a button or link inside one is still a button ("Enter marks →").
   const PROSE = "p:not(.lg-hi, .login-box > p.muted, .sj-step, .tr-sum, .ez-k)";

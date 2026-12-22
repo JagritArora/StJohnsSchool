@@ -24,9 +24,9 @@
 
   // ---------- On the welcome page ----------
   const CARDS = [
-    ["corner/class", "pick", "royal", "Name picker", "A student at random, no repeats"],
-    ["corner/class", "groups", "green", "Student groups", "Random or mixed ability, in a tap"],
-    ["corner/class", "timer", "gold", "Class timer", "A countdown for the projector"],
+    ["corner/pick", "pick", "royal", "Name picker", "A student at random, no repeats"],
+    ["corner/groups", "groups", "green", "Student groups", "Random or mixed ability, in a tap"],
+    ["corner/timer", "timer", "gold", "Class timer", "A countdown for the projector"],
     ["messages", "chat", "royal", "Messages", "Parents, colleagues and class groups", "room"],
     ["corner/tasks", "task", "accent", "Tasks and reminders", "Assign, tick off, remind", "tasks"],
     ["corner/paper", "paper", "slate", "Question paper", "Upload a Word file, get the school's layout"]

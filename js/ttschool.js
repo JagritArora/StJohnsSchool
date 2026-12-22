@@ -162,6 +162,15 @@
     });
   };
 
+  // Rows that open in place, kept open while the page redraws.
+  const opened = {};
+  const fold = (id, t, sub, body) => `<details class="fold" data-tf="${id}"${opened[id] ? " open" : ""}><summary><b>${t}</b><span>${sub}</span></summary>${body}</details>`;
+  box.addEventListener("toggle", (e) => { const k = e.target.dataset && e.target.dataset.tf; if (k) opened[k] = e.target.open; }, true);
+  const DAYF = () => [1, 2, 3, 4, 5, 6];
+  // One class's day as a list, for phones.
+  const dayList = (key, g) => { const tt = S.timetableOf(key), c = S.schoolClock(), isT = g === schoolDay().getDay() && S.iso(schoolDay()) === S.todayKey;
+    return `<ol class="sv-day">${tt[g].slice(0, NP(g)).map((x, p) => `${p === 4 ? `<li class="brk"><time>10:40</time><span>Break</span></li>` : ""}<li class="${isT && c.live && c.cur === p ? "now" : ""}" style="--t:${tone(x)}"><time>${S.periodTimes[p].replace(/ (AM|PM)/, "")}</time><span><b>${esc(x)}</b><small>${esc(hon(whoTakes(key, x)))}${S.roomOf(key, g, p) ? " · " + esc(S.roomOf(key, g, p)) : ""}</small></span>${isT && c.live && c.cur === p ? "<i>Now</i>" : ""}</li>`).join("")}</ol>`; };
+
   // ----- Staff -----
   function drawStaff() {
     const g = ui.day, n = NP(g), rows = stats(), sp = ui.spot === null ? Math.min(nowPeriod(), n - 1) : Math.min(ui.spot, n - 1);
@@ -171,7 +180,7 @@
     const dayWord = isToday ? "today" : "on " + DAYS[g - 1];
     const kpi = (lbl, num, foot, cls = "") => `<div class="tts-k${cls}"><span>${lbl}</span><b>${num}</b><small>${foot}</small></div>`;
     const head = `<div class="tts-kpis">${kpi("Teachers, VI to XII", rows.length, `${rows.filter((r) => r.secs <= 5).length} teach 4 or 5 classes; Computer and PE go round all`)}${kpi("Periods a week", `${lo}–${hi}`, `of 45 · the limit is ${MAXW}`)}${kpi("Overloaded", over.length || "None", over.length ? over.map((r) => hon(r.t.name)).join(", ") : "Everyone has a free period every day", over.length ? " bad" : " good")}${kpi(`Free in period ${sp + 1}`, freeIn.length, `${dayWord}, ${S.periodTimes[sp]}–${S.ENDS[sp]}`)}</div>`;
-    const bar = `<div class="tts-bar sj-pick">${dayBtns(g)}<span class="muted tts-hint">Tap a period to see who's free in it</span><button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="all-teachers">${PR}Print every teacher's week</button></div>`;
+    const bar = `<div class="tts-bar sj-pick">${dayBtns(g)}<div class="tts-ps" role="group" aria-label="Period">${Array.from({ length: n }, (_, p) => `<button type="button" data-tts-spot="${p}" class="${p === sp ? "on" : ""}" aria-pressed="${p === sp}"><b>${p + 1}</b><span>${S.periodTimes[p].replace(/ (AM|PM)/, "")}</span></button>`).join("")}</div></div>`;
     const freeBox = `<div class="tts-free" aria-live="polite"><b>Free in period ${sp + 1}, ${dayWord}</b><span class="muted">${S.periodTimes[sp]}–${S.ENDS[sp]}</span><div class="tts-chips">${freeIn.length ? freeIn.map((r) => `<span class="tts-chip"><i style="--s:${tone(r.t.subject)}"></i>${esc(hon(r.t.name))}<small>${esc(sh(r.t.subject))} · ${r.free[g - 1]} free ${dayWord}</small></span>`).join("") : '<span class="muted">Nobody in the plan is free then.</span>'}</div></div>`;
     const th = Array.from({ length: n }, (_, p) => `<th scope="col" class="${p === sp ? "sp" : ""}"><button type="button" data-tts-spot="${p}" aria-pressed="${p === sp}"><b>P${p + 1}</b><span>${S.periodTimes[p]}</span></button></th>`).join("");
     const body = rows.map((r) => {
@@ -182,8 +191,8 @@
         <td class="tts-n"><b>${today}</b><small>${r.free[g - 1]} free</small></td>
         <td class="tts-load"><span class="tts-m" title="${r.load} of 45 periods; the line is the ${MAXW}-period limit"><i style="width:${(r.load / 45) * 100}%"></i><u style="left:${(MAXW / 45) * 100}%"></u></span><b>${r.load}</b><small>${r.over ? "Overloaded" : `${r.secs} classes`}</small></td></tr>`;
     }).join("");
-    S.paint($("#tts-staff"), head + bar + freeBox + `<div class="card tts-card"><div class="tts-scroll"><table class="tts-grid"><thead><tr><th scope="col" class="tts-c0">Teacher</th>${th}<th scope="col">${isToday ? "Today" : D3[g - 1]}</th><th scope="col">Week</th></tr></thead><tbody>${body}</tbody></table></div>
-      <p class="chart-note">Tap a teacher's name to print their week. Art, Music, Games outside the plan and Classes Nursery to V are taken by their own teachers.</p></div>`);
+    S.paint($("#tts-staff"), `<h2 class="sv-h tts-q">Who is free?</h2>` + bar + freeBox + `<div class="folds">${fold("day", "Every teacher's day", "Who is teaching where, period by period", `<div class="tts-card"><button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="all-teachers">${PR}Print every teacher's week</button><div class="tts-scroll"><table class="tts-grid"><thead><tr><th scope="col" class="tts-c0">Teacher</th>${th}<th scope="col">${isToday ? "Today" : D3[g - 1]}</th><th scope="col">Week</th></tr></thead><tbody>${body}</tbody></table></div>
+      <p class="chart-note">Tap a teacher's name to print their week. Art, Music, Games outside the plan and Classes Nursery to V are taken by their own teachers.</p></div>`)}${fold("nums", "The week in numbers", over.length ? `${over.length} overloaded` : "Nobody is overloaded", head)}</div>`);
   }
 
   // ----- Classes -----
@@ -204,7 +213,7 @@
     const labsN = Object.keys(S.roomsOf(key)).length, L = labMap();
     const bar = `<div class="tts-bar sj-pick"><div class="seg" role="group" aria-label="A class or the labs"><button type="button" data-tts-cv="week" class="${ui.cview === "week" ? "on" : ""}" aria-pressed="${ui.cview === "week"}">A class</button><button type="button" data-tts-cv="labs" class="${ui.cview === "labs" ? "on" : ""}" aria-pressed="${ui.cview === "labs"}">The labs</button></div>
       ${ui.cview === "week" ? `<label class="sj-fld tts-sel">${ic('<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>')}<select id="tts-cls" aria-label="Class">${secOpts(order, key)}</select></label>` : dayBtns(ui.day)}
-      <span class="tts-sp"></span>${ui.cview === "week" ? `<button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="class:${key}">${PR}Print this class</button>` : ""}<button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="all-classes">${PR}Print every class</button></div>`;
+      <span class="tts-sp"></span>${ui.cview === "week" ? `<button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="class:${key}">${PR}Print</button>` : ""}<button type="button" class="btn btn-ghost btn-sm tts-pr" data-ttprint="all-classes">${PR}Print all</button></div>`;
     if (ui.cview === "labs") {
       const g = ui.day, n = NP(g), used = S.LABS.map((l) => Array.from({ length: n }, (_, p) => L[l + "|" + g + "|" + p] || null));
       const tot = Object.keys(L).filter((k) => k !== "clash").length;
@@ -215,6 +224,7 @@
       return;
     }
     const who = Object.entries(cnt).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([x, n]) => `<div class="tts-sr"><i style="--s:${tone(x)}"></i><span><b>${esc(x)}</b><small>${esc(whoTakes(key, x))}</small></span><em>${n}</em></div>`).join("");
+    if (S.narrow()) { S.paint($("#tts-classes"), bar + `<div class="card sv-tt"><p class="sv-p">Class teacher ${esc(sec.teacher)}</p>${dayBtns(ui.day)}${dayList(key, ui.day)}</div><div class="folds">${fold("cw", "The whole week", "Every period, Monday to Saturday", weekGrid(key, (g, p, x) => cellHTML(key, g, p, x)))}${fold("cs", "Subjects and teachers", "And how often in a week", `<div class="tts-side">${who}</div>`)}</div>`); return; }
     S.paint($("#tts-classes"), bar + `<div class="tts-two"><div class="card tts-card"><div class="card-h"><h2>${esc(secName(key))}${sec.stream ? " · " + sec.stream : ""}</h2><span class="right muted">Class teacher ${esc(sec.teacher)}${labsN ? ` · ${labsN} lab period${labsN === 1 ? "" : "s"}` : ""}</span></div>${weekGrid(key, (g, p, x) => cellHTML(key, g, p, x))}</div>
       <div class="card tts-card tts-side"><div class="card-h"><h2>Subjects and teachers</h2><span class="right muted">A week</span></div>${who}</div></div>`);
   }
@@ -233,7 +243,7 @@
       ${log.length ? `<button type="button" class="btn btn-ghost btn-sm" data-tts-undo>Undo last</button><button type="button" class="btn btn-ghost btn-sm" data-tts-reset>Back to the plan</button>` : ""}</div>`;
     const msg = ui.pick ? `<div class="tts-msg pick"><b>${esc(px)} · ${DAYS[pg - 1]}, period ${pp + 1}</b><span>${esc(whoTakes(key, px) || "")}${S.roomOf(key, pg, pp) ? " · " + esc(S.roomOf(key, pg, pp)) : ""}. Green periods keep every rule; tap one to swap. Tap a grey one to see why not.</span><button type="button" class="link-btn" data-tts-unpick>Cancel</button></div>`
       : RO ? `<div class="tts-msg"><b>The office and the academic planner make swaps.</b><span>You see each class's week as it stands; every change is listed alongside, with who made it.</span></div>`
-      : ui.msg ? `<div class="tts-msg${ui.msgBad ? " bad" : " good"}">${ui.msg}</div>` : `<div class="tts-msg"><b>The rules every swap keeps</b><span>No teacher in two rooms at once · every teacher keeps a free period each day · a lab is never double-booked · a subject at most twice a day, never twice in a row · Club Activities stays on Saturday.</span></div>`;
+      : ui.msg ? `<div class="tts-msg${ui.msgBad ? " bad" : " good"}">${ui.msg}</div>` : `<div class="folds tts-rules">${fold("rules", "The rules every swap keeps", "Checked for you each time", `<p class="sv-p">No teacher in two rooms at once · every teacher keeps a free period each day · a lab is never double-booked · a subject at most twice a day, never twice in a row · Club Activities stays on Saturday.</p>`)}</div>`;
     const grid = weekGrid(key, (g, p, x) => {
       const id = g + "|" + p, c = checks[id], l = S.roomOf(key, g, p);
       const cls = id === ui.pick ? " picked" : c ? (c.ok ? " ok" : " no") : "";
@@ -244,6 +254,7 @@
       ${log.length ? log.slice().reverse().map((e) => `<div class="tts-lg"><b>${esc(e.x)} ⇄ ${esc(e.y)}</b><small>${D3[e.a.split("|")[0] - 1]} P${+e.a.split("|")[1] + 1} and ${D3[e.b.split("|")[0] - 1]} P${+e.b.split("|")[1] + 1} · ${esc(e.by)}, ${esc(e.at)}</small></div>`).join("") : `<p class="muted tts-empty">No changes to ${esc(secName(key))} yet.</p>`}
       ${all.filter(([k]) => k !== key).map(([k, r]) => `<button type="button" class="tts-lg tts-go" data-tts-goed="${k}"><b>${esc(secName(k))}</b><small>${r.log.length} change${r.log.length === 1 ? "" : "s"}</small></button>`).join("")}
       <p class="chart-note">A saved swap reaches the teachers' timetables, their day on the home page, cover suggestions and the parents' week at once.</p></div>`;
+    if (RO) { S.paint($("#tts-edit"), msg + logBox + `<div class="folds">${fold("ro", "A class's week as it stands", secName(key), bar + grid)}</div>`); return; }
     S.paint($("#tts-edit"), bar + msg + `<div class="tts-two"><div class="card tts-card${ui.pick ? " picking" : ""}">${grid}</div>${logBox}</div>`);
   }
   function swap(key, a, b) {
@@ -336,9 +347,9 @@
     const sendLbl = !D.all ? `Send to all staff` : fresh ? "Sent to staff ✓" : sent ? "Send the changes" : "Send to all staff";
     const bar = `<div class="tts-bar sj-pick"><label class="sj-fld tts-sel">${ic('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>')}<select id="tts-exam" aria-label="Exam">${exams().map((x) => `<option value="${x.id}"${x.id === e.id ? " selected" : ""}>${esc(x.name)} · ${S.fmt(S.examSpan(x).from, { day: "numeric", month: "short" })}</option>`).join("")}</select></label>
       <span class="muted tts-hint">${esc(e.time)} · periods ${D.win[0] + 1} to ${D.win[D.win.length - 1] + 1}${e.published ? "" : " · datesheet still a draft"}</span><span class="tts-sp"></span>
-      <button type="button" class="btn btn-ghost btn-sm tts-pr" data-tts-dprint>${PR}Print the duty list</button><button type="button" class="btn btn-primary btn-sm" data-tts-send${!D.all || fresh ? " disabled" : ""}${!D.all ? ` title="Assign every class first"` : ""}>${sendLbl}</button></div>`;
+      <button type="button" class="btn btn-ghost btn-sm tts-pr" data-tts-dprint>${PR}Print</button><button type="button" class="btn btn-primary btn-sm" data-tts-send${!D.all || fresh ? " disabled" : ""}${!D.all ? ` title="Assign every class first"` : ""}>${sendLbl}</button></div>`;
     const lead = D.days.reduce((a, d) => a + d.rooms.reduce((b, r) => b + r.slots.filter((x, i) => x && x.lead && !r.fix[i]).length, 0), 0);
-    const how = `<div class="tts-msg${D.all ? " good" : ""}"><b>${D.all ? `All ${D.nRooms} papers assigned${fresh ? " and sent" : ""}.` : `${D.nDone} of ${D.nRooms} papers assigned.`}</b><span>${D.all ? (fresh ? "Change any name and send again." : "Check the list, then send it to the staff.") : `The plan suggests a teacher for each paper; nothing goes to staff until you assign it. Take a suggestion, or pick someone else from the list.`}</span>${left ? `<button type="button" class="btn btn-ghost btn-sm" data-tts-takeall>Assign all ${left} suggestions</button>` : `<button type="button" class="link-btn" data-tts-clearall>Clear all</button>`}</div>
+    const how = `<div class="tts-msg${D.all ? " good" : ""}"><b>${D.all ? `All ${D.nRooms} papers assigned${fresh ? " and sent" : ""}.` : `${D.nDone} of ${D.nRooms} papers assigned.`}</b><span>${D.all ? (fresh ? "Change any name and send again." : "Check the list, then send it to the staff.") : `The plan suggests a teacher for each paper; nothing goes to staff until you assign it. Take a suggestion, or pick someone else from the list.`}</span>${left ? `<button type="button" class="btn btn-primary btn-sm" data-tts-takeall>Assign all ${left} suggestions</button>` : `<button type="button" class="link-btn" data-tts-clearall>Clear all</button>`}</div>
       <details class="tts-why"><summary>How the suggestions are made</summary><p>One teacher for each class sitting a paper: someone free then, or whose own class is sitting. Never the subject's own teacher (they stay on call for questions), and not the class teacher where it can be helped.${D.win.length > 1 ? " Duty goes period by period, so a teacher with a class mid-paper hands over to one who is free." : ""} Duties are spread evenly, counting the ones you've already assigned, with a reserve each day.${lead ? ` Where every teacher is busy, the wing coordinator is suggested (${lead} period${lead === 1 ? "" : "s"}).` : ""}</p></details>`;
     // The principal's status line: what the office has done, without the buttons to do it.
     const roNote = RO ? `<div class="tts-msg${D.all ? " good" : ""}"><b>${D.all ? `All ${D.nRooms} papers assigned${fresh ? " and sent" : ""}.` : `${D.nDone} of ${D.nRooms} papers assigned.`}</b><span>The office assigns invigilators${D.all ? (fresh ? " and has sent the list to staff." : "; the list hasn't gone to staff yet.") : ". You see the list as it stands: grey names are the plan's suggestions, not yet assigned."}</span></div>` : "";
@@ -350,11 +361,11 @@
       return `<td class="tts-inv">${runs}${warn}${acts}</td>`;
     };
     const resRow = (d) => `<div class="tts-res">Reserve: ${d.spare ? `<b>${esc(hon(d.spare.name))}</b>${d.spareFix ? ` <span class="tts-ok">Assigned</span> <button type="button" class="link-btn" data-tts-unres="${d.date}">Clear</button>` : ` <small class="tts-st">Suggested</small> <button type="button" class="link-btn" data-tts-res="${d.date}|${d.spare.id}">Assign</button>`}` : `<b>nobody is free for the whole paper</b>`}</div>`;
-    const days = D.days.map((d) => `<div class="card tts-card tts-dd"><div class="card-h"><h2>${S.fmt(d.date, { weekday: "short", day: "numeric", month: "short" })}</h2><span class="right muted">${d.rooms.filter((r) => r.done).length} of ${d.rooms.length} assigned · ${d.freeN} teachers free</span></div>
-      <table class="tts-dt"><thead><tr><th scope="col">Class</th><th scope="col">Paper</th><th scope="col">Invigilator</th><th scope="col">On call</th></tr></thead><tbody>${d.rooms.map((r) => `<tr class="${r.done ? "is-done" : ""}"><td><b>${esc(secName(r.k))}</b></td><td><i class="tts-dot" style="--s:${tone(r.subj)}"></i>${esc(r.subj)}</td>${cell(d, r)}<td class="muted">${esc(hon(r.setter || ""))}</td></tr>`).join("")}</tbody></table>
-      ${resRow(d)}</div>`).join("");
-    const side = `<div class="card tts-card tts-side"><div class="card-h"><h2>Periods of duty</h2><span class="right muted">assigned · <span class="tts-sg">suggested</span></span></div>${per.map((x) => `<div class="tts-pt"><span><b>${esc(hon(x.t.name))}</b><small>${esc(sh(x.t.subject))}${x.sp ? ` · reserve ${x.sp}×` : ""}</small></span><span class="tts-m"><i style="width:${(x.n / mx) * 100}%"></i><i class="sg" style="width:${(x.s / mx) * 100}%"></i></span><em>${x.n}${x.s ? `<small>+${x.s}</small>` : ""}</em></div>`).join("")}</div>`;
-    S.paint($("#tts-duty"), (RO ? roNote : "") + bar + (short ? `<div class="tts-msg bad"><b>${short} day${short === 1 ? "" : "s"} short of a teacher.</b><span>Move a period on the Edit tab, or name someone from outside the plan.</span></div>` : "") + (RO ? "" : how) + `<div class="tts-two"><div class="tts-days-l">${days || '<div class="card"><p class="muted">No papers for Classes VI to XII in this exam.</p></div>'}</div>${side}</div>`);
+    if (opened["d" + (D.days[0] || {}).date] === undefined && D.days[0]) opened["d" + D.days[0].date] = true;
+    const days = D.days.map((d) => { const dn = d.rooms.filter((r) => r.done).length; return fold("d" + d.date, S.fmt(d.date, { weekday: "long", day: "numeric", month: "long" }), dn === d.rooms.length ? "All assigned" : `${dn} of ${d.rooms.length} assigned`, `<div class="tts-dd"><table class="tts-dt"><thead><tr><th scope="col">Class</th><th scope="col">Paper</th><th scope="col">Invigilator</th><th scope="col">On call</th></tr></thead><tbody>${d.rooms.map((r) => `<tr class="${r.done ? "is-done" : ""}"><td><b>${esc(secName(r.k))}</b></td><td><i class="tts-dot" style="--s:${tone(r.subj)}"></i>${esc(r.subj)}</td>${cell(d, r)}<td class="muted">${esc(hon(r.setter || ""))}</td></tr>`).join("")}</tbody></table>
+      ${resRow(d)}</div>`); }).join("");
+    const side = `<div class="folds tts-pd">${fold("per", "Duty for each teacher", `Assigned · <span class="tts-sg">suggested</span>`, `<div class="tts-side">${per.map((x) => `<div class="tts-pt"><span><b>${esc(hon(x.t.name))}</b><small>${esc(sh(x.t.subject))}${x.sp ? ` · reserve ${x.sp}×` : ""}</small></span><span class="tts-m"><i style="width:${(x.n / mx) * 100}%"></i><i class="sg" style="width:${(x.s / mx) * 100}%"></i></span><em>${x.n}${x.s ? `<small>+${x.s}</small>` : ""}</em></div>`).join("")}</div>`)}</div>`;
+    S.paint($("#tts-duty"), (RO ? roNote : "") + bar + (short ? `<div class="tts-msg bad"><b>${short} day${short === 1 ? "" : "s"} short of a teacher.</b><span>Move a period on the Edit tab, or name someone from outside the plan.</span></div>` : "") + (RO ? "" : how) + `<div class="tts-dl"><div class="tts-days-l">${days ? `<div class="folds">${days}</div>` : '<div class="card"><p class="muted">No papers for Classes VI to XII in this exam.</p></div>'}</div>${side}</div>`);
   }
   // Assign: the suggestion for every open period of a room, or one chosen teacher where they're free.
   function assign(e, id, who) {
@@ -432,6 +443,8 @@
   document.addEventListener("click", (e) => { if (e.target.closest('[data-vt="tts"] button')) requestAnimationFrame(draw); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && ui.pick && box.closest(".active")) { ui.pick = null; drawEdit(); } });
   document.addEventListener("sjs:sync", () => { if (!ui.pick) draw(); });
+  document.addEventListener("sjs:redraw", draw);
+  if (RO) { const l = $("#tts-edit-l"); if (l) l.textContent = "Changes"; }
   document.addEventListener("sjs:view", (e) => { if (e.detail === "ttschool") draw(); });
   draw();
 })();

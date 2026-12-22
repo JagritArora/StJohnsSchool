@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="css/journey.css?v=17" />
 <link rel="stylesheet" href="css/talk.css?v=2" />
 <link rel="stylesheet" href="css/tt.css?v=3" />
+<link rel="stylesheet" href="css/easy.css?v=1" />
 <script>
 /* Before the first paint: fade photos in as they load. */
 (function (d) { d.documentElement.classList.add("js");
@@ -38,7 +39,7 @@
   <!-- The bar on top: the school (back to the welcome page), the bell, messages and who's signed in. -->
   <header class="pbar">
     <a class="pbar-brand" href="#home" data-go="home" aria-label="St. John's School, welcome page"><img src="assets/crest.svg" alt="" width="34" height="34" /><span><b>St. John&#x27;s School</b><small>Parent</small></span></a>
-    <div class="pbar-r"><span data-bell></span><button class="icon-btn" type="button" data-go="messages" aria-label="Messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg></button><span class="pbar-who who"><span class="avatar">RS</span><span class="pbar-wt"><b>Rohit Sharma</b><small>Parent</small></span></span><a class="icon-btn" href="login.html" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></a></div>
+    <div class="pbar-r"><span data-bell></span><span class="pbar-who who"><span class="avatar">RS</span><span class="pbar-wt"><b>Rohit Sharma</b><small>Parent</small></span></span><a class="icon-btn" href="login.html" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></a></div>
   </header>
   <nav id="nav-side" hidden></nav>
 
@@ -46,19 +47,21 @@
     <!-- HOME: the welcome page. The child's day as it happens, then one tile per page; the detail lives on the pages. "Needs you" is behind the top bar's icon. -->
     <section data-view="home" class="hm">
       <div class="hub">
-        <div class="hub-top hero">
-          <div class="need-tag-row" id="need-tag"></div>
-          <div class="hub-hello"><div><div class="hub-date" id="today-line"></div><h1 id="hello">Good morning, Rohit</h1></div></div>
-          <div class="hub-kid">
-            <span class="avatar kid-av">AS</span>
-            <div class="kid-t"><h2>Aarav Sharma</h2><span>Class VII-B · Roll 01 · Class teacher Ms. Neha Mathew</span></div>
-            <div class="seg kid-sw" role="group" aria-label="Choose a child"><button class="on" type="button" aria-pressed="true">Aarav · VII-B</button><button type="button" id="sib" aria-pressed="false">Ananya · III-A</button></div>
+        <div class="sv-top">
+          <div class="hub-top hero">
+            <div class="hub-hello"><div><div class="hub-date" id="today-line"></div><h1 id="hello">Good morning, Rohit</h1></div></div>
+            <div class="hub-kid">
+              <span class="avatar kid-av">AS</span>
+              <div class="kid-t"><h2>Aarav Sharma</h2><span>Class VII-B · Roll 01</span></div>
+              <div class="seg kid-sw" role="group" aria-label="Choose a child"><button class="on" type="button" aria-pressed="true">Aarav · VII-B</button><button type="button" id="sib" aria-pressed="false">Ananya · III-A</button></div>
+            </div>
+            <div id="sv-day"></div>
           </div>
-          <p id="today-status" class="hub-line"></p>
-          <div class="hub-day hm-day" id="hub-day"></div>
+          <div id="sv-todo"></div>
         </div>
         <div id="phase-card" class="hm-phase" hidden></div>
-        <div class="hub-sec"><h2><span><span class="kid-first">Aarav</span>&#x27;s pages</span></h2><div id="hub-tiles"></div></div>
+        <div id="hub-tiles"></div>
+        <div id="sv-next"></div>
       <div class="install" id="install" data-later hidden>
         <img src="assets/icons/icon-192.png" alt="" width="44" height="44" />
         <div><b>Keep St. John's on your home screen</b><span id="install-how">It opens straight to Aarav's day, like an app.</span></div>
@@ -70,123 +73,101 @@
 
     <!-- TODAY AND TIMETABLE: the day as it happens, the week, and what's coming up -->
     <section data-view="timetable">
-      <div class="topbar tt-top"><div><h1>Today, Bus and Timetable</h1><div class="sub">Aarav Sharma · VII-B · Today, the Bus and the Week</div></div><div class="right"><div class="seg vt" data-vt="ttp" aria-label="Today or the week"><button data-v="today">Today</button><button data-v="week">Week</button></div></div></div>
-      <div class="pm-panes">
-        <div class="vp" data-vp="ttp" data-v="today">
-          <div class="tt-today">
-            <div class="card hm-hero"><div class="hm-day" id="hm-day"></div><div class="hm-foot"><span id="hm-bus" class="hm-bus"></span></div></div>
-            <div class="card bus-card tt-bus">
-            <div class="card-h"><h2>Bus · Route 14</h2><span class="right pill green" id="bus-pill">Live</span></div>
-            <div id="bus-text" style="font-size:14.5px"></div>
-            <div class="route" id="route"></div>
-            <div class="route-labels" id="route-labels"></div>
-            </div>
-          </div>
-        </div>
-        <div class="vp" data-vp="ttp" data-v="week" hidden>
-  <div class="card tt-rail" aria-labelledby="tt-h">
-          <div class="card-h"><h2 id="tt-h">Class VII-B</h2><button type="button" class="btn btn-ghost btn-sm pv-print" data-ttprint="kid">Print the week</button><div class="seg vt" data-vt="tt" aria-label="Timetable view"><button data-v="week">Week</button><button data-v="teachers">Teachers</button></div></div>
-          <div class="vp" data-vp="tt" data-v="week">
-            <p class="muted" style="font-size:13.5px;margin:-6px 0 10px">Each period with its teacher; practicals show their lab</p>
-            <div class="pivot-wrap"><table class="pivot" id="pivot"></table></div>
-          </div>
-          <div class="vp" data-vp="tt" data-v="teachers" hidden><p class="muted" style="font-size:13.5px;margin:-6px 0 10px">Who teaches what, and how many periods a week</p><div class="tt-sum"><table class="pivot pivot-sum" id="tt-sum"></table></div></div>
-        </div>
+      <div class="topbar"><div><h1>Timetable and Bus</h1></div></div>
+      <div class="ptabs hn-swrap" id="tt-tabs"><div class="seg vt" data-vt="ttp" aria-label="Classes or the bus"><button data-v="classes"><span class="hs-t"><b>Classes</b></span></button><button data-v="bus"><span class="hs-t"><b>Bus</b></span></button></div></div>
+      <div class="vp" data-vp="ttp" data-v="classes">
+        <div class="card sv-tt"><div class="sv-days" id="tt-days" role="group" aria-label="Choose a day"></div><div id="tt-day" aria-live="polite"></div></div>
+        <div class="folds">
+          <details class="fold"><summary><b>The whole week</b><span>Every class, Monday to Saturday</span></summary>
+            <div class="tt-rail" aria-labelledby="tt-h"><div class="card-h"><h2 id="tt-h">Class VII-B</h2><button type="button" class="btn btn-ghost btn-sm pv-print right" data-ttprint="kid">Print the week</button></div>
+            <div class="pivot-wrap"><table class="pivot" id="pivot"></table></div></div></details>
+          <details class="fold"><summary><b>Teachers</b><span>Who teaches what</span></summary><div class="tt-sum"><table class="pivot pivot-sum" id="tt-sum"></table></div></details>
         </div>
       </div>
-      <!-- The bus sits under whichever view is open: below today's periods, or below the week. -->
-      <div class="tt-busv"><div class="card bus-now bus-jr" id="bus-now" aria-live="polite" hidden></div>
-      <div class="bus-more" id="bus-stops" hidden></div></div>
+      <div class="vp" data-vp="ttp" data-v="bus" hidden>
+        <div class="card bus-card tt-bus"><div class="card-h"><h2>Bus · Route 14</h2><span class="right pill green" id="bus-pill">Live</span></div><div id="bus-text"></div><div class="route" id="route"></div><div class="route-labels" id="route-labels"></div></div>
+        <div class="tt-busv"><div class="card bus-now bus-jr" id="bus-now" aria-live="polite" hidden></div><div class="bus-more" id="bus-stops" hidden></div></div>
+      </div>
     </section>
 
     <!-- ATTENDANCE -->
     <section data-view="attendance">
-      <div class="topbar"><div><h1>Attendance</h1><div class="sub">Aarav Sharma · VII-B · Session 2026–27</div></div><div class="right"><button class="btn btn-primary btn-sm" onclick="SJS.openModal('leave-modal')">Apply for leave</button></div></div>
-      <div class="att-one">
-        <div class="card att-hero" id="att-hero"></div>
-        <div class="att-row">
-          <div class="card x-card att-mx"><div class="card-h"><h2>Month by Month</h2><span class="right muted x-sub">Present on school days</span></div><div id="att-x"></div></div>
-          <div class="card att-calc">
-            <div class="card-h"><h2 id="att-h">Calendar</h2><div class="seg vt" data-vt="att" aria-label="Attendance view"><button data-v="month">Month</button><button data-v="session">Session</button><button data-v="trend">Trend</button><button data-v="table">Table</button></div></div>
-          <div class="vp" data-vp="att" data-v="month">
-            <div class="card-h" style="margin-bottom:10px"><h3 id="cal-title" style="font:600 15px/1.3 var(--sans);letter-spacing:0"></h3><div class="right" style="display:flex;gap:6px"><button class="icon-btn" id="cal-prev" aria-label="Previous month" style="width:34px;height:34px">‹</button><button class="icon-btn" id="cal-next" aria-label="Next month" style="width:34px;height:34px">›</button></div></div>
-            <div class="cal" id="cal"></div>
-          </div>
-          <div class="vp" data-vp="att" data-v="session" hidden><div id="att-heat"></div></div>
-          <div class="vp" data-vp="att" data-v="trend" hidden><div id="att-trend"></div></div>
-          <div class="vp" data-vp="att" data-v="table" hidden><div class="tbl-wrap"><table class="tbl" id="att-tbl"></table></div></div>
-          <div class="legend" id="att-legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>Present</span><span><i style="background:var(--accent)"></i>Absent</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Leave</span><span><i style="border:1px dashed var(--muted)"></i>Holiday / Sunday</span></div>
-          </div>
+      <div class="topbar"><div><h1>Attendance</h1></div><div class="right"><button class="btn btn-primary" onclick="SJS.openModal('leave-modal')">Apply for leave</button></div></div>
+      <div class="sv-split">
+        <div class="card sv-att" id="att-hero"></div>
+        <div class="card att-calc">
+          <div class="card-h"><h2 id="cal-title"></h2><div class="right" style="display:flex;gap:6px"><button class="icon-btn" id="cal-prev" aria-label="Previous month">‹</button><button class="icon-btn" id="cal-next" aria-label="Next month">›</button></div></div>
+          <div class="cal" id="cal"></div>
+          <div class="legend" id="att-legend"><span><i style="background:var(--green-soft);border:1px solid var(--green)"></i>Present</span><span><i style="background:var(--accent)"></i>Absent</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Leave</span><span><i style="border:1px dashed var(--muted)"></i>Holiday</span></div>
         </div>
-        <div class="card"><div class="card-h"><h2>Every School Day</h2><span class="right muted x-sub">Every date this session, school days in colour</span></div><div id="ag-dots"></div><div class="streaks ag-streaks" id="att-streaks"></div></div>
+      <div class="folds">
+        <details class="fold"><summary><b>Month by month</b><span>How each month went</span></summary><div id="att-x"></div></details>
+        <details class="fold"><summary><b>Every school day</b><span>The whole session on one page</span></summary><div id="ag-dots"></div><div class="streaks ag-streaks" id="att-streaks"></div></details>
+        <details class="fold"><summary><b>Days away</b><span>When, and which weekday most</span></summary><div id="att-heat"></div></details>
+        <details class="fold"><summary><b>Compared with the class</b><span>Aarav beside the class average</span></summary><p class="sv-p" id="att-cls"></p><div id="att-trend"></div></details>
+        <details class="fold"><summary><b>All the numbers</b><span>A table, month by month</span></summary><div class="tbl-wrap"><table class="tbl" id="att-tbl"></table></div></details>
+      </div>
       </div>
     </section>
 
     <!-- HOMEWORK -->
     <section data-view="homework">
-      <div class="topbar"><div><h1>Homework and Notices</h1><div class="sub">From Aarav's teachers and the school, all in one place</div></div></div>
+      <div class="topbar"><div><h1>Homework and Notices</h1></div></div>
       <div class="ptabs hn-swrap"><div class="seg vt" data-vt="hn" aria-label="Homework or notices"><button data-v="hw"><span class="hs-ring" id="hs-hw"><span></span></span><span class="hs-t"><b>Homework</b><small id="hs-hw-t"></small></span></button><button data-v="notices"><span class="hs-ring nt" id="hs-nt"><span></span></span><span class="hs-t"><b>Notices</b><small id="hs-nt-t"></small></span></button></div></div>
       <div class="vp" data-vp="hn" data-v="hw">
-      <div class="hn-row">
-        <div class="card hn-now">
-          <div class="card-h"><h2>Homework to do</h2><div class="seg vt" data-vt="hw" aria-label="Show homework"><button data-v="all">All</button><button data-v="todo">Not done</button><button data-v="done">Done</button></div></div>
-          <div class="hn-list" id="hw"></div>
-          <p class="hn-how" id="hn-sum"></p>
+        <div class="hn-list" id="hw"></div>
+        <div class="folds">
+          <details class="fold" id="hw-df"><summary><b>Done</b><span id="hw-dn"></span></summary><div class="hn-list" id="hw-done"></div></details>
+          <details class="fold"><summary><b>Past homework</b><span>What was given each day, and how it went</span></summary>
+            <p class="hn-how" id="hn-sum"></p>
+            <div class="hn-cal">
+            <div class="card-h"><h2 id="hc-title">Past homework</h2><div class="right" style="display:flex;gap:6px"><button class="icon-btn" id="hc-prev" aria-label="Previous month">‹</button><button class="icon-btn" id="hc-next" aria-label="Next month">›</button></div></div>
+            <p class="hc-read" id="hc-read"></p>
+            <div class="hc" id="hc"></div>
+            <div class="legend hc-key"><span><i style="background:var(--green)"></i>Handed in on time</span><span><i style="background:var(--warn)"></i>Handed in late</span><span><i style="background:var(--accent)"></i>Missed, away that day</span><span><i style="background:var(--royal)"></i>To do</span></div>
+            <div class="hc-day" id="hc-day" aria-live="polite"></div></div></details>
         </div>
-        <div class="card hn-cal">
-          <div class="card-h"><h2 id="hc-title">Past homework</h2><div class="right" style="display:flex;gap:6px"><button class="icon-btn" id="hc-prev" aria-label="Previous month" style="width:34px;height:34px">‹</button><button class="icon-btn" id="hc-next" aria-label="Next month" style="width:34px;height:34px">›</button></div></div>
-          <p class="hc-read" id="hc-read"></p>
-          <div class="hc" id="hc"></div>
-          <div class="legend hc-key"><span><i style="background:var(--green)"></i>Handed in on time</span><span><i style="background:var(--warn)"></i>Handed in late</span><span><i style="background:var(--accent)"></i>Missed, away that day</span><span><i style="background:var(--royal)"></i>To do</span></div>
-          <div class="hc-day" id="hc-day" aria-live="polite"></div>
-        </div>
-      </div>
       </div>
       <div class="vp" data-vp="hn" data-v="notices" hidden>
-      <div class="card hn-nt" id="hn-notices">
-        <div class="card-h"><h2>Notices</h2><span class="right muted" id="nt-count"></span><button class="btn btn-ghost btn-sm" type="button" id="nt-all-read" hidden>Mark all as read</button></div>
-        <div class="nt-bar"><div class="seg" id="nt-lv" role="group" aria-label="Importance"><button class="on" type="button" data-l="" aria-pressed="true">All</button><button type="button" data-l="high" aria-pressed="false">High</button><button type="button" data-l="medium" aria-pressed="false">Medium</button><button type="button" data-l="low" aria-pressed="false">Low</button></div><span class="muted" id="nt-sub">For Aarav's class, bus and school</span></div>
-        <div class="nt-feed" id="nt-feed"></div>
-      </div>
+        <div id="hn-notices">
+          <div class="sv-line"><span class="muted" id="nt-count"></span><button class="link-btn" type="button" id="nt-all-read" hidden>Mark all as read</button></div>
+          <div class="nt-feed" id="nt-feed"></div>
+          <div class="folds"><details class="fold" id="nt-oldf"><summary><b>Earlier notices</b><span id="nt-oldn"></span></summary>
+            <div class="nt-bar"><div class="seg" id="nt-lv" role="group" aria-label="Importance"><button class="on" type="button" data-l="" aria-pressed="true">All</button><button type="button" data-l="high" aria-pressed="false">Important</button><button type="button" data-l="medium" aria-pressed="false">Medium</button><button type="button" data-l="low" aria-pressed="false">Low</button></div></div>
+            <div class="nt-feed" id="nt-old"></div></details></div>
+        </div>
       </div>
     </section>
 
     <!-- RESULTS -->
     <section data-view="results">
-      <div class="topbar"><div><h1>Exams and Results</h1><div class="sub">Aarav Sharma · VII-B · Session 2026–27</div></div><div class="right seg" id="exam"></div></div>
-      <div class="ptabs hn-swrap" data-exsw><div class="seg vt" data-vt="pres" aria-label="Results or datesheets"><button data-v="marks"><span class="hs-ring rsr" id="rs-marks"><span></span></span><span class="hs-t"><b>Results</b><small id="rs-marks-t"></small></span></button><button data-v="datesheets"><span class="hs-ring dsr" id="rs-ds"><span></span></span><span class="hs-t"><b>Datesheets</b><small id="rs-ds-t"></small></span></button></div></div>
+      <div class="topbar"><div><h1>Results and Exams</h1></div><div class="right seg" id="exam"></div></div>
+      <div class="ptabs hn-swrap" data-exsw><div class="seg vt" data-vt="pres" aria-label="Results or datesheets"><button data-v="marks"><span class="hs-ring rsr" id="rs-marks"><span></span></span><span class="hs-t"><b>Results</b><small id="rs-marks-t"></small></span></button><button data-v="datesheets"><span class="hs-ring dsr" id="rs-ds"><span></span></span><span class="hs-t"><b>Exam dates</b><small id="rs-ds-t"></small></span></button></div></div>
       <div class="vp" data-vp="pres" data-v="marks">
       <div id="ut2-card"></div>
       <div id="res-phase"></div>
-      <div id="sj"></div>
-      <div class="grid g21 res-glance">
-        <div class="card x-card"><div class="card-h"><h2 id="res-x-h">Subject by subject</h2><span class="right muted x-sub">The black tick is the class average</span></div><div id="res-x"></div></div>
-        <div class="res-side"><div class="ai-card res-ai"><button class="link-btn res-rc" type="button" data-rc data-no-start>Report card so far</button><span class="ai-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7z"/></svg>What the numbers say</span><div class="body" id="res-ai"></div></div><div class="card res-stand" id="res-stand"></div></div>
-      </div>
-      <div class="res-more">
-        <div class="card">
+      <div id="res-card"></div>
+      <div id="res-morewrap"><h2 class="sv-h">More about results</h2>
+      <div class="folds">
+        <details class="fold"><summary><b>The whole year</b><span>Every test in order, subject by subject</span></summary><div id="sj"></div></details>
+        <details class="fold res-glance1"><summary><b>What to work on</b><span>In a few plain sentences</span></summary><div class="ai-card res-ai"><button class="link-btn res-rc" type="button" data-rc data-no-start>Report card so far</button><div class="body" id="res-ai"></div></div></details>
+        <details class="fold res-glance1"><summary><b>Beside the class</b><span>Each subject, and where Aarav stands</span></summary>
+          <div class="card-h"><h2 id="res-x-h">Subject by subject</h2><span class="right muted x-sub">The black tick is the class average</span></div><div id="res-x"></div>
+          <div class="res-stand" id="res-stand"></div></details>
+        <details class="fold res-more1"><summary><b>Charts and tables</b><span>Marks, change since the last exam, every number</span></summary>
           <div class="card-h"><h2 id="res-title">Half-yearly · marks by subject</h2><div class="seg vt" data-vt="res" aria-label="Chart type"><button data-v="bars">Against the class</button><button data-v="profile">Profile</button><button data-v="change">Change</button><button data-v="table">Table</button></div></div>
           <div id="res-read"></div>
-          <div class="vp" data-vp="res" data-v="bars">
-            <div class="dumb gb-list" id="bars"></div>
-            <div class="legend" id="bars-key"></div>
-          </div>
-          <div class="vp" data-vp="res" data-v="profile" hidden>
-            <div id="radar"></div>
-            <div class="legend" style="justify-content:center"><span><i class="ln" style="background:var(--accent)"></i>Aarav</span><span><i class="dash" style="border-color:var(--royal);opacity:1"></i>Class average</span></div>
-          </div>
-          <div class="vp" data-vp="res" data-v="change" hidden>
-            <div class="dumb" id="dumb"></div>
-            <div class="legend"><span><i class="dot" style="border:2px solid var(--muted);width:10px;height:10px"></i>Unit Test 1</span><span><i class="dot" style="background:var(--green)"></i>Half-yearly, up</span><span><i class="dot" style="background:var(--accent)"></i>Half-yearly, down</span></div>
-          </div>
+          <div class="vp" data-vp="res" data-v="bars"><div class="dumb gb-list" id="bars"></div><div class="legend" id="bars-key"></div></div>
+          <div class="vp" data-vp="res" data-v="profile" hidden><div id="radar"></div><div class="legend" style="justify-content:center"><span><i class="ln" style="background:var(--accent)"></i>Aarav</span><span><i class="dash" style="border-color:var(--royal);opacity:1"></i>Class average</span></div></div>
+          <div class="vp" data-vp="res" data-v="change" hidden><div class="dumb" id="dumb"></div><div class="legend"><span><i class="dot" style="border:2px solid var(--muted);width:10px;height:10px"></i>Unit Test 1</span><span><i class="dot" style="background:var(--green)"></i>Half-yearly, up</span><span><i class="dot" style="background:var(--accent)"></i>Half-yearly, down</span></div></div>
           <div class="vp" data-vp="res" data-v="table" hidden><div class="tbl-wrap"><table class="tbl" id="res-tbl"></table></div></div>
-        </div>
-      </div>
+        </details>
+      </div></div>
       </div>
       <div class="vp" data-vp="pres" data-v="datesheets" data-exsw hidden>
       <div class="ex-page">
         <div class="card ex-main" id="ex-main"></div>
-        <div class="card ex-side"><div class="card-h"><h2>This session</h2></div><div class="ex-list" id="ex-list"></div></div>
+        <div class="card ex-side"><div class="card-h"><h2>All exams this year</h2></div><div class="ex-list" id="ex-list"></div></div>
       </div>
       </div>
     </section>
@@ -196,23 +177,21 @@
 
     <!-- FEES -->
     <section data-view="fees">
-      <div class="topbar"><div><h1>Fees</h1><div class="sub">Aarav Sharma · Session 2026–27 · amounts are samples</div></div></div>
+      <div class="topbar"><div><h1>Fees</h1></div></div>
       <div id="fee-due" class="fee-hero"></div>
-      <div class="ex-acts fee-cal" id="fee-cal" hidden><button type="button" class="ez-act" data-fee-cal><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg>Add due dates to my calendar</button></div>
-      <div class="fee-tiles" id="fee-tiles"></div>
-      <div class="grid g21 fee-grid">
-        <div class="card"><div class="card-h"><h2>Declared This Session</h2><div class="seg vt" data-vt="fee" aria-label="Instalments view"><button data-v="timeline">Timeline</button><button data-v="table">Table</button></div></div>
-          <div class="vp" data-vp="fee" data-v="timeline"><div id="fee-tl"></div></div>
-          <div class="vp" data-vp="fee" data-v="table" hidden><div class="tbl-wrap"><table class="tbl" id="fee-tbl"></table></div></div>
-        </div>
-        <div class="card"><div class="card-h"><h2>Paid on Time?</h2></div><div id="fee-pace"></div></div>
+      <div class="card"><div class="card-h"><h2>This year's fees</h2></div><div id="fee-tl"></div>
+        <div class="ex-acts fee-cal" id="fee-cal" hidden><button type="button" class="ez-act" data-fee-cal><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg>Add due dates to my calendar</button></div></div>
+      <div class="folds">
+        <details class="fold"><summary><b>Payment record</b><span>Totals, dates and receipts</span></summary><div class="fee-tiles" id="fee-tiles"></div><div class="tbl-wrap"><table class="tbl" id="fee-tbl"></table></div></details>
+        <details class="fold"><summary><b>Paid on time?</b><span>Each payment beside its due date</span></summary><div id="fee-pace"></div></details>
       </div>
+      <p class="sv-small">Amounts are samples for this demo.</p>
     </section>
 
     <!-- MESSAGES -->
     <section data-view="messages">
-      <div class="topbar"><div><h1>Messages, Forms and Meetings</h1><div class="sub">Teachers, the class group and the school, kept as a record</div><span id="msg-sub" hidden></span></div></div>
-      <div class="ptabs hn-swrap ms4"><div class="seg vt" data-vt="pmsg" aria-label="Chat, remarks, forms or meetings"><button data-v="chat"><span class="hs-ring nt" id="ms-chat"><span></span></span><span class="hs-t"><b>Chat</b><small id="ms-chat-t"></small></span></button><button data-v="remarks"><span class="hs-ring rm" id="ms-remarks"><span></span></span><span class="hs-t"><b>Remarks</b><small id="ms-remarks-t"></small></span></button><button data-v="forms"><span class="hs-ring due" id="ms-forms"><span></span></span><span class="hs-t"><b>Forms</b><small id="ms-forms-t"></small></span></button><button data-v="ptm"><span class="hs-ring mt" id="ms-ptm"><span></span></span><span class="hs-t"><b>Meetings</b><small id="ms-ptm-t"></small></span></button></div></div>
+      <div class="topbar"><div><h1>Messages</h1><span id="msg-sub" hidden></span></div></div>
+      <div class="ptabs hn-swrap ms4"><div class="seg vt" data-vt="pmsg" aria-label="Chat, forms, meetings or remarks"><button data-v="chat"><span class="hs-ring nt" id="ms-chat"><span></span></span><span class="hs-t"><b>Chat</b><small id="ms-chat-t"></small></span></button><button data-v="forms"><span class="hs-ring due" id="ms-forms"><span></span></span><span class="hs-t"><b>Forms</b><small id="ms-forms-t"></small></span></button><button data-v="ptm"><span class="hs-ring mt" id="ms-ptm"><span></span></span><span class="hs-t"><b>Meetings</b><small id="ms-ptm-t"></small></span></button><button data-v="remarks"><span class="hs-ring rm" id="ms-remarks"><span></span></span><span class="hs-t"><b>Remarks</b><small id="ms-remarks-t"></small></span></button></div></div>
       <div class="pm-panes">
       <div class="card vp" data-vp="pmsg" data-v="remarks" hidden style="max-width:720px"><p class="muted" style="font-size:14px;margin-bottom:6px">What teachers have noted about <b class="kid-first">Aarav</b>, newest first.</p><div class="rem-list" id="p-remarks"></div></div>
       <div class="card vp" data-vp="pmsg" data-v="forms" hidden style="max-width:720px"><div class="form-list" id="p-forms"></div></div>
@@ -261,9 +240,9 @@
   <div style="display:flex;gap:10px;margin-top:20px"><button type="button" class="btn btn-ghost" data-close>Cancel</button><button class="btn btn-green" id="pay-done" style="flex:1">I've paid (demo)</button></div>
 </div></div>
 
-<script src="js/data.js?v=16"></script>
+<script src="js/data.js?v=17"></script>
 <script src="js/ttplan.js?v=2"></script>
-<script src="js/classes.js?v=16"></script>
+<script src="js/classes.js?v=17"></script>
 <script src="js/bus.js?v=5"></script>
 <script src="js/exams.js?v=9"></script>
 <script src="js/journey.js?v=16"></script>
@@ -272,7 +251,8 @@
 <script src="js/charts.js?v=10"></script>
 <script src="js/hub.js?v=15"></script>
 <script src="js/more.js?v=16"></script>
-<script src="js/demo.js?v=5"></script>
+<script src="js/demo.js?v=6"></script>
+<script src="js/easy.js?v=1"></script>
 <script src="js/faq.js?v=1"></script>
 <script src="js/ai.js?v=17"></script>
 <script>
@@ -296,7 +276,7 @@
   })(document.body);
   S.$(".who .avatar").textContent = parentInitials;
   S.$(".kid-av").textContent = me.initials;
-  S.$(".kid-t span").textContent = `Class ${me.label}${me.sec.stream ? " · " + me.sec.stream : ""} · Roll ${String(me.roll).padStart(2, "0")} · Class teacher ${S.teacher.name}`;
+  S.$(".kid-t span").textContent = `Class ${me.label}${me.sec.stream ? " · " + me.sec.stream : ""} · Roll ${String(me.roll).padStart(2, "0")}`;
   // One login for every child on this phone number; each opens in the same place.
   const sibs = S.siblingsOf(me.key);
   if (sibs.length > 1) S.$(".kid-sw").innerHTML = sibs.map((p) => { const k = S.kid(p.key), on = p.key === me.key; return `<button type="button"${on ? ' class="on"' : ""} aria-pressed="${on}" data-kid="${p.key}">${S.esc(k.first)} · ${S.esc(k.label)}</button>`; }).join("");
@@ -319,12 +299,14 @@
   };
   // Exams only where the class sits them (pre-primary has none).
   const myExams = () => S.examsFor(me), G = S.groupOf(me);
-  const nav = [["home", "Home"], ["timetable", "Timetable"], ["attendance", "Attendance"], ["homework", "Homework and Notices"], ["results", "Results"], ["fees", "Fees"], ["messages", "Messages, Forms and Meetings"]].map(([k, l]) => (k === "results" && myExams().length ? [k, "Exams and Results"] : [k, l]));
+  // The menu: every page by a short name. The phone bar keeps the five opened most.
+  const nav = [["home", "Home"], ["attendance", "Attendance"], ["homework", "Homework"], ["results", "Results"], ["messages", "Messages"], ["timetable", "Timetable"], ["fees", "Fees"]];
+  S.NAV = nav;
   if (!myExams().length) { S.$$("[data-exsw]").forEach((x) => x.remove()); S.$('[data-view="results"] h1').textContent = "Results"; }
-  S.ALIAS.exams = "results/datesheets"; // Datesheets now sit on the Exams and Results page
+  S.ALIAS.bus = "timetable/bus"; S.ALIAS.exams = "results/datesheets"; // Datesheets now sit on the Exams and Results page
   const btn = (k, l, also = "") => `<button class="side-btn" data-go="${k}"${also ? ` data-also="${also}"` : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[k]}</svg>${l}<span class="count" data-count="${k}" hidden></span></button>`;
   S.$("#nav-side").innerHTML = nav.map(([k, l, a]) => btn(k, l, a)).join("");
-  S.$("#nav-bottom").innerHTML = nav.filter(([k]) => !["messages", "timetable", "exams", "notices"].includes(k)).map(([k, l, a]) => btn(k, k === "results" ? "Results" : k === "homework" ? "Homework" : l, a)).join("");
+  S.$("#nav-bottom").innerHTML = nav.slice(0, 5).map(([k, l]) => btn(k, l)).join("");
 
   S.ALIAS.notices = "homework/notices"; // Notices now sit on the Homework and Notices page
   const statusLabel = { P: "Present", A: "Absent", L: "Leave" };
@@ -338,13 +320,6 @@
     S.$("#today-line").textContent = S.fmtLong(S.today);
     // The date shows once: when the corner of the sheet already carries it, the line above the greeting steps aside.
     S.$("#today-line").hidden = !S.schoolClock().live;
-    const st = S.statusOn(me.roll, S.todayKey), rec = S.cs.attendance[S.todayKey];
-    const box = S.$("#today-status");
-    const say = (c, b, rest) => { box.style.setProperty("--c", c); S.paint(box, `<i></i><span><b>${b}</b> ${rest}</span>`); };
-    if (st === null) say("var(--warn)", "Attendance not marked yet.", (new Date().getHours() < 8 ? `${S.teacher.name} usually takes roll call around 8:00 AM. You'll get a notification.` : `${S.teacher.name} usually marks it after roll call. It may take a little while, and you'll get a notification when it's in.`));
-    else if (st === "P") say("var(--green)", `${me.first} is in school today.`, "");
-    else say("var(--accent)", `${me.first} is marked ${statusLabel[st].toLowerCase()} today.`, `Not expected? <button class="link-btn" type="button" data-go="messages">Message the teacher</button>`);
-
     const pend = S.cs.homework.filter((h) => !h.done), fee = declared().find((f) => !f.paid);
     const nextPtm = S.state.notices.filter((n) => n.tag === "PTM" && n.date >= S.todayKey).sort((x, y) => (x.date < y.date ? -1 : 1))[0];
     // Due soon: homework, the next fee and the next PTM, soonest first.
@@ -355,7 +330,7 @@
     const shown = dueOpen ? due : due.slice(0, 3);
     if (S.$("#due")) S.$("#due").innerHTML = (due.length ? shown.map((x) => `<${x.go ? `button type="button" data-go="${x.go}"` : "div"} class="li due-li"><span class="sq ${x.tone}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${NI[x.icon]}</svg></span><div class="t"><b>${S.esc(x.t)}</b><span>${S.esc(x.sub)}</span></div><span class="end due-d"><b>${S.fmt(x.d, { day: "numeric", month: "short" })}</b><small>${S.fmt(x.d, { weekday: "short" })}</small></span></${x.go ? "button" : "div"}>`).join("") : '<p class="muted" style="font-size:14.5px">Nothing due. Enjoy the evening.</p>') +
       (due.length > 3 ? `<button type="button" class="link-btn hm-more" id="due-more" aria-expanded="${dueOpen}">${dueOpen ? "Show fewer" : `Show ${due.length - 3} more`}</button>` : "");
-    renderNow(); renderDay(); renderPhaseHome(); renderHub();
+    renderNow(); renderFacts(); renderPhaseHome(); renderHub();
     if (S.$("#weekly")) S.$("#weekly").innerHTML = S.weekly().replace(/\n/g, "<br />");
 
     renderNotes();
@@ -391,101 +366,49 @@
       <p class="muted" style="font-size:13.5px;margin-top:10px">${list.length < 8 ? "Saturday is a half day, home by 11:30." : "School ends at 1:30 PM."}</p>`;
   }
   // Home: the school day as one ribbon of periods, with a marker that moves with the clock.
-  const TINY = { Maths: "Mat", English: "Eng", Hindi: "Hin", Science: "Sci", SSt: "SSt", "Comp.": "Com", Games: "Gam", Art: "Art", Library: "Lib", Music: "Mus", Values: "Val", Assembly: "Asm", Clubs: "Club", Physics: "Phy", "Chem.": "Chem", "Bio.": "Bio", Accounts: "Acc", BSt: "BSt", "Eco.": "Eco", "App. Maths": "AMa", "Phys. Ed.": "PE", IT: "IT" };
-  const hhmm = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")}`;
-  function renderDay() {
-    const real = new Date(); real.setHours(0, 0, 0, 0);
-    let day = S.today, list = S.timetable[day.getDay()] || [], live = real.getTime() === S.today.getTime();
-    if (!list.length || S.HOLIDAYS[S.todayKey]) { day = S.nextSchoolDay(S.today, 1); list = S.timetable[day.getDay()]; live = false; }
-    const nowM = new Date().getHours() * 60 + new Date().getMinutes();
-    const t0 = mins(S.periodTimes[0]), t1 = mins(ENDS[list.length - 1]), who = (sub) => S.ttTeachers[sub] || "";
-    const cur = live ? list.findIndex((x, p) => nowM >= mins(S.periodTimes[p]) && nowM < mins(ENDS[p])) : -1;
-    const brk = live && nowM >= mins(ENDS[3]) && nowM < mins(S.periodTimes[4]);
-    let seg = "", k = 0;
-    list.forEach((sub, p) => {
-      if (p === 4) seg += `<span class="dp brk" style="--i:${k++}" title="Break, ${ENDS[3]} to ${S.periodTimes[4]}"></span>`;
-      const short = SHORT[sub] || sub, past = live && nowM < t1 && nowM >= mins(ENDS[p]);
-      seg += `<span class="dp c-${HUE[sub] || "none"}${past ? " past" : ""}${p === cur ? " cur" : ""}" style="--i:${k++}"${S.tipAttr(`${S.periodTimes[p]}–${ENDS[p]} · ${who(sub)}`, sub)}><span class="dp-l">${short}</span><span class="dp-s" aria-hidden="true">${TINY[short] || short.slice(0, 2)}</span></span>`;
-    });
-    const x = live ? Math.max(0, Math.min(1, (nowM - t0) / (t1 - t0))) : 0, during = live && nowM >= t0 && nowM < t1;
-    const pct = (m) => (((m - t0) / (t1 - t0)) * 100).toFixed(2) + "%";
-    const nd = S.nextSchoolDay(day, 1), ndList = S.timetable[nd.getDay()], ndName = S.iso(nd) === S.iso(S.addDays(day, 1)) ? "Tomorrow" : S.fmt(nd, { weekday: "long" });
-    const endNote = list.length < 8 ? "Saturday is a half day, home by 11:30." : "School ends at 1:30 PM.";
-    const tmr = S.addDays(day, 1), off = ndName !== "Tomorrow" && S.HOLIDAYS[S.iso(tmr)] ? `Tomorrow is a holiday, ${S.HOLIDAYS[S.iso(tmr)]}. ` : "";
-    let cap;
-    if (cur >= 0) { const nx = list[cur + 1]; cap = `<b>${list[cur]}</b> now, with ${who(list[cur])} <span>until ${ENDS[cur]}${nx ? ` · then ${cur === 3 ? "break, then " : ""}${nx}` : " · last period"}</span>`; }
-    else if (brk) cap = `<b>Break</b> <span>until ${S.periodTimes[4]} · then ${list[4]} with ${who(list[4])}</span>`;
-    else if (live && nowM >= t1) cap = `<b>School's over for today.</b> <span>${off}${ndName} begins with ${ndList[0]} at 8:00.</span>`;
-    else cap = `<b>${live ? "Today" : "The day"} begins with ${list[0]}</b> <span>at 8:00, with ${who(list[0])} · ${endNote}</span>`;
-    const html = `<div class="hm-day-h"><b>${live || S.iso(day) === S.todayKey ? "Today" : S.fmt(day, { weekday: "long", day: "numeric", month: "short" })}</b><span>${list.length} periods · ${S.periodTimes[0]} to ${hhmm(t1)}</span></div>
-      <div class="rb${during ? " live" : ""}"><div class="rb-track" role="img" aria-label="${list.length} periods: ${list.join(", ")}">${seg}</div>${during ? `<span class="rb-now" style="--x:${(x * 100).toFixed(2)}%"><i>${hhmm(nowM)}</i></span>` : ""}</div>
-      <div class="rb-ax"><span style="left:0">${S.periodTimes[0]}</span>${list.length > 4 ? `<span style="left:${pct(mins(ENDS[3]))}">Break ${ENDS[3]}</span>` : ""}<span style="left:100%">${hhmm(t1)}</span></div>
-      <p class="hm-cap">${cap}</p>`;
-    S.paint(S.$("#hm-day"), html); renderHubDay();
+  // Home: is my child in school, what are they doing now, and when does the bus come. Three plain lines.
+  function renderFacts() {
+    const box = S.$("#sv-day"); if (!box) return;
+    const c = S.schoolClock(), st = S.statusOn(me.roll, S.todayKey), rec = S.cs.attendance[S.todayKey], F = S.esc(me.first), rows = [];
+    const lv = S.cs.leaves.find((l) => l.roll === me.roll && l.from <= S.todayKey && (l.to || l.from) >= S.todayKey && l.status !== "Declined");
+    const DOT = '<path d="M5 12.5l4.5 4.5L19 7.5"/>', X = '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16v.01"/>';
+    if (!c.n) rows.push({ icon: I.home, tone: "slate", t: "No school today", sub: S.esc(S.HOLIDAYS[S.todayKey] || "Sunday"), go: "timetable" });
+    else if (lv && st !== "P") rows.push({ icon: I.attendance, tone: "gold", t: `${F} is on leave today`, sub: S.esc(lv.why || ""), go: "attendance" });
+    else if (st === "P") rows.push({ icon: DOT, tone: "green", t: `${F} ${c.after ? "was" : "is"} in school${c.after ? " today" : ""}`, sub: rec && rec.at ? `Marked present at ${S.esc(rec.at)}` : "Marked present", go: "attendance" });
+    else if (st === "A" || st === "L") rows.push({ icon: X, tone: "accent", t: `${F} is marked ${st === "A" ? "absent" : "on leave"} today`, sub: "Not right? Tap to message the teacher", go: "messages" });
+    else rows.push({ icon: PIC.clock, tone: "gold", t: "Attendance not taken yet", sub: c.live && c.nowM > 520 ? "You'll see it here once the teacher marks it" : "You'll see it here after roll call, around 8:00", go: "attendance" });
+    // The class on now (or the next one), with any teacher standing in.
+    const dayOf = (d) => S.timetable[d.getDay()] || [], cv = coverMap(S.todayKey), list = c.n ? dayOf(S.today) : [], who = (p) => S.esc(cv[p] ? cv[p] + ", standing in" : S.ttTeachers[list[p]] || "");
+    if (c.live && c.cur >= 0) { const nx = list[c.cur + 1]; rows.push({ icon: I.homework, tone: "royal", t: `${S.esc(list[c.cur])} now`, sub: `Until ${S.ENDS[c.cur]}${nx ? `, then ${c.cur === 3 ? "break" : S.esc(nx)}` : ", the last class today"}`, go: "timetable", bar: ((c.nowM - mins(S.periodTimes[0])) / (mins(S.ENDS[c.n - 1]) - mins(S.periodTimes[0]))) * 100 }); }
+    else if (c.brk) rows.push({ icon: I.homework, tone: "royal", t: "Break now", sub: `Until ${S.periodTimes[4]}, then ${S.esc(list[4])}`, go: "timetable", bar: 48 });
+    else if (list.length && c.before) rows.push({ icon: I.homework, tone: "royal", t: `First class: ${S.esc(list[0])}`, sub: `8:00, with ${who(0)}`, go: "timetable" });
+    else { const d = S.nextSchoolDay(S.today, 1), l = dayOf(d), soon = S.iso(d) === S.iso(S.addDays(S.today, 1)); rows.push({ icon: I.homework, tone: "royal", t: `${soon ? "Tomorrow" : S.fmt(d, { weekday: "long" })} starts with ${S.esc(l[0])}`, sub: `At 8:00${soon ? "" : `, ${S.fmt(d, { day: "numeric", month: "long" })}`}`, go: "timetable" }); }
+    if (R) { const b = busNow(); rows.push({ icon: I.bus, tone: "teal", t: S.esc(R.bus) + (b.live ? " is on its way" : ""), sub: S.esc(b.line), go: "timetable/bus" }); }
+    S.paint(box, S.facts(rows));
   }
-  // Home: yesterday, today or tomorrow. Each shows the periods as they really ran (or will run), with
-  // substitutes for teachers on leave, and what the day meant for the child: present, away, on leave, a holiday.
-  let hubDay = 0;
-  document.addEventListener("click", (e) => { const b = e.target.closest("[data-hd]"); if (!b) return; hubDay = +b.dataset.hd; renderHubDay(); });
-  function renderHubDay() {
-    const real = new Date(); real.setHours(0, 0, 0, 0);
-    const prev = (() => { let x = S.addDays(S.today, -1); for (let i = 0; i < 20 && !S.isSchoolDay(x); i++) x = S.addDays(x, -1); return x; })();
-    const days = [prev, S.today, S.nextSchoolDay(S.today, 1)];
-    const lab = (d, i) => i === 1 ? "Today" : S.iso(d) === S.iso(S.addDays(S.today, i - 1 ? 1 : -1)) ? (i ? "Tomorrow" : "Yesterday") : (i ? "Next: " : "Last: ") + S.fmt(d, { weekday: "short", day: "numeric" });
-    const day = days[hubDay + 1], key = S.iso(day), list = S.isSchoolDay(day) ? S.timetable[day.getDay()] || [] : [];
-    const live = hubDay === 0 && real.getTime() === S.today.getTime() && list.length, nowM = new Date().getHours() * 60 + new Date().getMinutes();
-    const past = hubDay < 0 || (live && nowM >= mins(ENDS[list.length - 1]));
-    const who = (sub) => S.ttTeachers[sub] || "";
-    // Arrangements for this class on this day: who's away, and who takes the period instead.
-    const done = (S.state.cover || {})[key] || {};
-    const arr = (S.coverOn ? S.coverOn(key) : []).filter((r) => r.key === me.sec.key).map((r) => ({ ...r, by: done[r.id] || (key < S.todayKey && r.free[0] ? r.free[0].name : "") }));
-    const subAt = (p) => arr.find((r) => r.p === p);
-    const cur = live ? list.findIndex((x, p) => nowM >= mins(S.periodTimes[p]) && nowM < mins(ENDS[p])) : -1;
-    const tabs = `<div class="seg hd-sw" role="group" aria-label="Choose a day">${days.map((d, i) => i === 0 ? "" : `<button type="button" data-hd="${i - 1}" aria-pressed="${i - 1 === hubDay}"${i - 1 === hubDay ? ' class="on"' : ""}>${lab(d, i)}</button>`).join("")}</div>`;
-    const head = (kid) => `<div class="hm-day-h hd-h">${tabs}${kid}<span>${list.length ? `${S.fmt(day, { weekday: "long", day: "numeric", month: "short" })} · ${list.length} periods · ${S.periodTimes[0]} to ${hhmm(mins(ENDS[list.length - 1]))}` : S.fmt(day, { weekday: "long", day: "numeric", month: "short" })}</span></div>`;
-    // What the day meant for the child.
-    const st = key <= S.todayKey ? S.statusOn(me.roll, key) : null, rec = key === S.todayKey ? S.cs.attendance[key] : null;
-    const lv = S.cs.leaves.find((l) => l.roll === me.roll && l.from <= key && (l.to || l.from) >= key);
-    let kid = "";
-    if (!list.length) kid = `<p class="hd-kid" style="--c:var(--royal)"><i></i><span><b>No school${S.HOLIDAYS[key] ? `: ${S.esc(S.HOLIDAYS[key])}` : day.getDay() === 0 ? " on Sunday" : ""}.</b></span></p>`;
-    else if (hubDay < 0) kid = st === "P" ? `<p class="hd-kid" style="--c:var(--green)"><i></i><span><b>${me.first} was in school.</b></span></p>`
-      : st === "A" ? `<p class="hd-kid" style="--c:var(--accent)"><i></i><span><b>${me.first} was marked absent.</b> If this is wrong, <button class="link-btn" type="button" data-go="messages">message the teacher</button>.</span></p>`
-      : st === "L" ? `<p class="hd-kid" style="--c:var(--gold)"><i></i><span><b>${me.first} was on leave.</b> ${lv ? S.esc(lv.why) + "." : "Approved by the class teacher."} Ask a friend for the day's notes, or see homework.</span></p>` : "";
-    else if (hubDay > 0) kid = lv ? `<p class="hd-kid" style="--c:var(--gold)"><i></i><span><b>${me.first} is on leave${lv.status === "Waiting" ? " (awaiting approval)" : ""}.</b> ${S.esc(lv.why || "")}</span></p>` : "";
-    else if (lv && st !== "P") kid = `<p class="hd-kid" style="--c:var(--gold)"><i></i><span><b>${me.first} is on leave today.</b> ${S.esc(lv.why || "")}</span></p>`;
-    if (!list.length) { S.paint(S.$("#hub-day"), head(kid)); return; }
-    const t0 = mins(S.periodTimes[0]), t1 = mins(ENDS[list.length - 1]);
-    const during = live && nowM >= t0 && nowM < t1, x = during ? (nowM - t0) / (t1 - t0) : 0;
-    const pct = (m) => (((m - t0) / (t1 - t0)) * 100).toFixed(2) + "%";
-    let seg = "", k = 0;
-    list.forEach((sub, p) => {
-      if (p === 4) seg += `<span class="dp brk" style="--i:${k++}" title="Break, ${ENDS[3]} to ${S.periodTimes[4]}"></span>`;
-      const short = SHORT[sub] || sub, a = subAt(p), gone = past || (live && nowM >= mins(ENDS[p]));
-      const tip = a ? `${S.periodTimes[p]}–${ENDS[p]} · ${a.by ? `Arrangement: ${a.by}` : "Arrangement being made"}` : `${S.periodTimes[p]}–${ENDS[p]} · ${who(sub)}`;
-      // An arranged period: the regular one struck through, the arrangement written in its place.
-      // The teacher taking the period, by title and surname ("Mrs. Menon"); just the surname on phones.
-      const by = a ? (a.by ? a.by.replace(/^(Mr|Mrs|Ms)\. \S+ /, "$1. ") : "Arrangement") : "";
-      seg += `<span class="dp c-${HUE[sub] || "none"}${gone && hubDay === 0 ? " past" : ""}${p === cur ? " cur" : ""}${a ? " sub" : ""}" style="--i:${k++}"${S.tipAttr(tip, sub + (a ? " · arrangement" : ""))}>${a ? `<span class="dp-a"><s class="dp-l">${short}</s><s class="dp-s" aria-hidden="true">${TINY[short] || short.slice(0, 2)}</s><span class="dp-n dp-l">${S.esc(by)}</span><span class="dp-n dp-s" aria-hidden="true">${S.esc(a.by ? a.by.split(" ").pop() : "Arr.")}</span></span>` : `<span class="dp-l">${short}</span><span class="dp-s" aria-hidden="true">${TINY[short] || short.slice(0, 2)}</span>`}</span>`;
-    });
-    const ax = `<div class="rb-ax"><span style="left:0">${S.periodTimes[0]}</span>${list.length > 4 ? `<span style="left:${pct(mins(ENDS[3]))}">Break ${ENDS[3]}</span>` : ""}<span style="left:100%">${hhmm(t1)}</span></div>`;
-    // One line on where the day stands (today), or how it began / ran.
-    let cap;
-    const brk = live && nowM >= mins(ENDS[3]) && nowM < mins(S.periodTimes[4]);
-    const whoAt = (p) => { const a = subAt(p); return a ? (a.by || "a substitute") : who(list[p]); };
-    if (cur >= 0) { const nx = list[cur + 1]; cap = `<b>Period ${cur + 1}: ${list[cur]}</b> now, with ${S.esc(whoAt(cur))}${subAt(cur) ? " (arrangement)" : ""} <span>until ${ENDS[cur]}${nx ? ` · then ${cur === 3 ? "break, then " : ""}${nx}` : " · last period"}</span>`; }
-    else if (brk) cap = `<b>Break</b> <span>until ${S.periodTimes[4]} · then ${list[4]} with ${S.esc(whoAt(4))}</span>`;
-    else if (hubDay === 0 && live && nowM >= t1) cap = `<b>School's over for today.</b> <span>All ${list.length} periods done.</span>`;
-    else if (hubDay < 0) cap = `<b>${list.length} periods</b> <span>· ${arr.length ? `${arr.length} taken by a substitute` : "all with the usual teachers"}.</span>`;
-    else cap = `<b>${hubDay > 0 ? "Begins" : "The day begins"} with ${list[0]}</b> <span>at 8:00, with ${S.esc(whoAt(0))} · ${list.length < 8 ? "Saturday is a half day, home by 11:30." : "School ends at 1:30 PM."}</span>`;
-    // Arrangements, spelled out.
-    const arrHTML = "", _unused = arr.length ? `<div class="hd-arr"><b class="hd-arr-h">Arrangements${hubDay < 0 ? " that day" : ""}</b><ul>${arr.map((a) => `<li${a.p === cur ? ' class="cur"' : ""}><span class="hd-p">P${a.p + 1} · ${a.time}</span><span><b>${S.esc(a.subj)}</b>: ${S.esc(a.teacher)} ${hubDay < 0 ? "was" : "is"} on ${S.esc((a.why || "leave").toLowerCase())}. ${a.by ? `${S.esc(a.by)} ${hubDay < 0 ? "took" : "takes"} the class.` : "A substitute is being arranged."}</span></li>`).join("")}</ul></div>`
-      : `<p class="hd-none">No arrangements: every period ${hubDay < 0 ? "was" : "is"} with the usual teacher.</p>`;
-    // Homework due on that day, so tomorrow's tab answers "is anything due?"
-    const hw = hubDay >= 0 ? S.cs.homework.filter((h) => h.due === key && !h.done) : [];
-    const hwHTML = hw.length ? `<p class="hd-hw">Homework due ${hubDay ? "that day" : "today"}: ${hw.map((h) => `<b>${S.esc(h.subj)}</b> (${S.esc(h.title)})`).join(", ")}</p>` : "";
-    S.paint(S.$("#hub-day"), head(kid) +
-      `<div class="rb${during ? " live" : ""}"><div class="rb-track" role="img" aria-label="${list.length} periods: ${list.join(", ")}">${seg}</div>${during ? `<span class="rb-now" style="--x:${(x * 100).toFixed(2)}%"><i>${hhmm(nowM)}</i></span>` : ""}</div>` +
-      ax + `<p class="hm-cap">${cap}</p>` + arrHTML + hwHTML);
+  const PIC = { clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>' };
+  // Who stands in for an absent teacher in this class on a day: { period: name }.
+  function coverMap(key) {
+    const done = (S.state.cover || {})[key] || {}, out = {};
+    (S.coverOn ? S.coverOn(key) : []).filter((r) => r.key === me.sec.key).forEach((r) => (out[r.p] = done[r.id] || (key < S.todayKey && r.free[0] ? r.free[0].name : "Another teacher")));
+    return out;
+  }
+  // The timetable page: one day at a time, as a plain list.
+  let ttDay = null;
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-tt-day]"); if (b) { ttDay = b.dataset.ttDay; renderTT(); } });
+  function renderTT() {
+    const box = S.$("#tt-day"); if (!box) return;
+    // The next six school days from today, so "tomorrow" is always one tap away.
+    const days = []; for (let d = S.isSchoolDay(S.today) ? S.today : S.nextSchoolDay(S.today, 1); days.length < 6; d = S.nextSchoolDay(d, 1)) days.push(d);
+    if (!ttDay || !days.some((d) => S.iso(d) === ttDay)) ttDay = S.iso(days[S.schoolClock().live && S.schoolClock().after ? 1 : 0]);
+    const day = days.find((d) => S.iso(d) === ttDay), list = S.timetable[day.getDay()] || [], c = S.schoolClock(), live = ttDay === S.todayKey && c.live, cv = coverMap(ttDay);
+    const nm = (d) => S.iso(d) === S.todayKey ? "Today" : S.iso(d) === S.iso(S.addDays(S.today, 1)) ? "Tomorrow" : S.fmt(d, { weekday: "short" });
+    S.paint(S.$("#tt-days"), days.map((d) => `<button type="button" data-tt-day="${S.iso(d)}" aria-pressed="${S.iso(d) === ttDay}"${S.iso(d) === ttDay ? ' class="on"' : ""}><b>${nm(d)}</b><span>${S.fmt(d, { day: "numeric", month: "short" })}</span></button>`).join(""));
+    const due = S.cs.homework.filter((h) => h.due === ttDay && !h.done);
+    S.paint(box, `<p class="sv-p">${S.fmt(day, { weekday: "long", day: "numeric", month: "long" })} · 8:00 to ${S.ENDS[list.length - 1]}${list.length < 8 ? " · half day" : ""}</p>
+      ${due.length ? `<button type="button" class="sv-due" data-go="homework">${S.easy.ic(I.homework)}<span>Homework due: <b>${due.map((h) => S.esc(h.subj)).join(", ")}</b></span></button>` : ""}
+      <ol class="sv-day">${list.map((x, p) => { const lab = S.roomOf ? S.roomOf(me.sec.key, day.getDay(), p) : null, now = live && c.cur === p, past = live && c.nowM >= mins(S.ENDS[p]);
+        return (p === 4 ? `<li class="brk"><time>${S.ENDS[3]}</time><span>Break</span></li>` : "") + `<li class="c-${HUE[x] || "none"}${now ? " now" : ""}${past ? " past" : ""}"><time>${S.periodTimes[p]}</time><span><b>${S.esc(x)}</b><small>${cv[p] ? `<em>${S.esc(cv[p])}</em> in place of ${S.esc(S.ttTeachers[x] || "the teacher")}` : S.esc(S.ttTeachers[x] || "")}${lab ? ` · ${S.esc(lab)}` : ""}</small></span>${now ? `<i>Now, until ${S.ENDS[p]}</i>` : ""}</li>`; }).join("")}</ol>`);
   }
   function renderPivot() {
     const real = new Date(); real.setHours(0, 0, 0, 0);
@@ -597,14 +520,12 @@
   if (R && R.driver) S.$(".proto-bar > a").insertAdjacentHTML("afterend", ` · <a href="driver.html?id=${R.driver}" target="_blank">Open the bus driver's view</a>`);
   const busNow = () => S.busFor(R, me.key, busPath);
   function renderBus() {
-    const BUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8.5 20.5v-3M15.5 20.5v-3"/><circle cx="8.5" cy="14.3" r=".6" fill="currentColor"/><circle cx="15.5" cy="14.3" r=".6" fill="currentColor"/></svg>';
-    if (!R) { S.$("#hm-bus").innerHTML = `${BUS}<span>Own transport · picked up by family</span>`; S.$("#bus-pill").hidden = true; S.$("#route").hidden = S.$("#route-labels").hidden = true; S.$("#bus-text").innerHTML = `<b>Own transport.</b> ${me.first} is dropped and picked up by family. The office has the names of the adults who may collect ${me.first}.`; return; }
+    if (!R) { S.$("#bus-pill").hidden = true; S.$("#route").hidden = S.$("#route-labels").hidden = true; S.$("#bus-text").innerHTML = `<b>Own transport.</b> ${me.first} is dropped and picked up by family. The office has the names of the adults who may collect ${me.first}.`; return; }
     const b = busNow(), list = b.list, pos = b.live ? Math.min(b.next, list.length) - 1 : -1;
     S.$("#bus-pill").hidden = !b.live;
     S.$("#route").innerHTML = list.map((s, i) => `${i ? `<span class="seg-l ${i <= pos ? "done" : ""}"></span>` : ""}<span class="stop ${i <= pos ? "done" : ""} ${i === b.mine ? "home" : ""}" title="${S.esc(s.n)}"></span>`).join("");
     S.$("#route-labels").innerHTML = list.map((s, i) => `<span${i === b.mine ? ' class="home"' : ""}>${S.esc(s.school ? "School" : s.n.replace("Sector ", "Sec "))}</span>`).join("");
     S.$("#bus-text").innerHTML = `<b>${b.trip === "am" ? "Morning pick-up." : "Afternoon drop."}</b> ${S.esc(b.line)}`;
-    S.paint(S.$("#hm-bus"), `${BUS}<span>${S.esc(R.bus)} · ${S.esc(b.line)}</span>`);
     // One quiet heads-up a trip, when the bus is a stop away.
     const tk = b.live ? b.live.start + b.trip : "";
     if (b.live && b.state === "soon" && busWarned !== tk) { busWarned = tk; S.toast(`${R.bus} is a stop away from ${b.me.n}. About ${b.mins} min.`); }
@@ -622,14 +543,14 @@
     // The bus sits on the road: at the last stop done, or halfway to the next one.
     const at = onV ? (dn >= n ? n - 1 : Math.max(0, dn - 1) + (dn ? 0.5 : 0)) : -1, pct = (k) => (n > 1 ? (k / (n - 1)) * 100 : 0).toFixed(2) + "%";
     const BUSI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="14" rx="2.5"/><path d="M5 11h14M8.5 20.5v-3M15.5 20.5v-3"/></svg>';
-    const road = `<div class="jr-wrap"><div class="jr" style="--n:${n}" role="list" aria-label="${view === "am" ? "Morning" : "Afternoon"} stops in order">
+    const road = S.narrow() ? `<ol class="sv-stops">${L.map((x, k) => { const rc = onV && b.live.reached && b.live.reached[k]; return `<li class="${onV && k < dn ? "done" : ""}${onV && k === dn ? " next" : ""}${k === mineI ? " mine" : ""}"><i></i><b>${S.esc(x.school ? "School" : x.n)}${k === mineI ? `<em>${S.esc(me.first)}</em>` : ""}</b><span>${rc ? "✓ " + S.esc(rc) : S.ampm(x.t)}</span></li>`; }).join("")}</ol>` : `<div class="jr-wrap"><div class="jr" style="--n:${n}" role="list" aria-label="${view === "am" ? "Morning" : "Afternoon"} stops in order">
       <span class="jr-line"></span><span class="jr-fill" style="width:${at >= 0 ? pct(at) : "0%"}"></span>
       ${at >= 0 ? `<span class="jr-bus${dn < n ? " moving" : ""}" style="left:${pct(at)}" title="${S.esc(R.bus)}">${BUSI}</span>` : ""}
       ${L.map((s, k) => { const done = onV && k < dn, nx = onV && k === dn, rc = onV && b.live.reached && b.live.reached[k];
         return `<div class="jr-s${done ? " done" : ""}${nx ? " next" : ""}${k === mineI ? " mine" : ""}${s.school ? " sch" : ""}" role="listitem" style="left:${pct(k)}"><i></i><b>${S.esc(s.school ? "School" : s.n.replace("Sector ", "Sec "))}</b><span>${rc ? "✓ " + S.esc(rc).replace(" AM", "").replace(" PM", "") : S.ampm(s.t).replace(" AM", "").replace(" PM", "")}</span>${k === mineI ? `<em>${S.esc(me.first)}</em>` : ""}</div>`; }).join("")}
     </div></div>`;
     S.paint(S.$("#bus-now"), `
-      <div class="card-h"><h2>${onV ? (b.trip === "am" ? "Morning pick-up" : "Afternoon drop") : view === b.trip && !b.live ? "Not on the road" : view === "am" ? "Morning route" : "Afternoon route"}</h2><span class="right tt-bsw">${tripSw}</span><span class="pill ${tone || "muted"}">${b.live ? '<i class="live" aria-hidden="true"></i>Live' : "Off"}</span></div>
+      <div class="card-h"><h2>${onV ? (b.trip === "am" ? "Morning pick-up" : "Afternoon drop") : view === b.trip && !b.live ? "Bus times" : view === "am" ? "Morning route" : "Afternoon route"}</h2><span class="right tt-bsw">${tripSw}</span><span class="pill ${tone || "muted"}">${b.live ? '<i class="live" aria-hidden="true"></i>Live' : "Off"}</span></div>
       <p class="bus-big">${view === b.trip ? S.esc(b.line) : `${S.esc(me.first)}'s ${view === "am" ? "pick-up" : "drop"} at ${S.esc(b.me.n)}, ${S.ampm((view === "am" ? am : pm).t)}`}</p>
       <p class="muted bus-upd">${onV ? `Started at ${S.ampm(started)} by ${S.esc(d ? d.name : "the driver")} · ${dn} of ${n} stops done${last ? ` · ${last.school ? "reached school" : "left " + S.esc(last.n)} at ${S.esc(b.live.reached[dn - 1] || "")}` : ""}` : view === b.trip ? "Each stop gets a tick here as the driver marks it." : `Times for the ${view === "am" ? "morning pick-up" : "afternoon drop"}.`}</p>
       ${road}`);
@@ -672,7 +593,7 @@
   });
   if (R) {
     document.addEventListener("sjs:view", (e) => { if (e.detail === "timetable") { busTrip = null; renderBusPage(); } });
-    document.addEventListener("sjs:bus", () => { const r2 = S.route(R.id); if (r2) Object.assign(R, r2); renderBus(); renderHub(); });
+    document.addEventListener("sjs:bus", () => { const r2 = S.route(R.id); if (r2) Object.assign(R, r2); renderBus(); renderFacts(); renderHub(); });
   }
 
   function renderCal() {
@@ -812,7 +733,7 @@
       `<tr><td><b>Session</b></td><td class="num">${days.length}</td><td class="num">${months.reduce((a, r) => a + r.P, 0)}</td><td class="num">${months.reduce((a, r) => a + r.A, 0)}</td><td class="num">${months.reduce((a, r) => a + r.L, 0)}</td><td class="num"><b>${S.attendancePct(me.roll)}%</b></td><td class="num muted">${Math.round((months.reduce((a, r) => a + r.cls, 0) / days.length) * 1000) / 10}%</td></tr></tbody>`);
   }
   // The colour key belongs to the calendar views only.
-  document.addEventListener("sjs:vt", (e) => { if (e.detail.key === "att") S.$("#att-legend").hidden = e.detail.v !== "month"; if (e.detail.key === "hw") renderHomework(); if (e.detail.key === "res") renderResults(); });
+  document.addEventListener("sjs:vt", (e) => { if (e.detail.key === "res") renderResults(); });
 
   // Homework set earlier this session. Sample records, the same every visit: one or two
   // subjects a school day, due the next school day; a day the child was away is caught up later.
@@ -839,22 +760,24 @@
   function renderHomework() {
     // Saved homework keeps its teacher's name; follow the class's current teacher for each subject.
     const tb = (S.sectionByKey(S.focusKey) || {}).subjTeachers || {}; S.cs.homework.forEach((h) => { if (tb[h.subj]) h.by = tb[h.subj]; });
-    const all = S.cs.homework, done = all.filter((h) => h.done).length, f = S.vt.hw || "all", pend = all.filter((h) => !h.done).sort((a, b) => (a.due < b.due ? -1 : 1));
+    const all = S.cs.homework, done = all.filter((h) => h.done).length, pend = all.filter((h) => !h.done).sort((a, b) => (a.due < b.due ? -1 : 1));
     const past = pastHomework(), onTime = past.filter((h) => h.st === "ok").length, late = past.filter((h) => h.st === "late").length, away = past.filter((h) => h.st === "away").length;
     const bySubj = {}; past.forEach((h) => (bySubj[h.subj] = (bySubj[h.subj] || 0) + 1));
     const top = Object.entries(bySubj).sort((a, b) => b[1] - a[1])[0] || ["–", 0];
-    const nts = S.noticesFor(me).filter((n) => n.date >= S.todayKey), hiToRead = nts.filter((n) => S.levelOf(n) === "high" && !S.ackOf(n.id, me.key)).length; const unread = S.noticesFor(me).filter((n) => !S.state.readNotes.includes("nt-" + n.id) && !S.ackOf(n.id, me.key)).length;
+    const nts = S.noticesFor(me).filter((n) => n.date >= S.todayKey), hiToRead = nts.filter((n) => S.levelOf(n) === "high" && !S.ackOf(n.id, me.key)).length; const unread = ntUnread().length;
     // The switch: a ring of homework done, the count still to do inside it.
     const hr = S.$("#hs-hw"); hr.style.setProperty("--p", all.length ? (done / all.length) * 100 : 100); hr.firstChild.textContent = pend.length || "✓"; hr.classList.toggle("clear", !pend.length);
     S.$("#hs-hw-t").textContent = pend.length ? `${pend.length} still to do` : "All done";
     // How homework has gone this session, in one plain sentence.
     S.paint(S.$("#hn-sum"), `<b>This session:</b> ${me.first} handed in <b>${onTime} of ${past.length}</b> pieces of homework on time (${past.length ? Math.round((onTime / past.length) * 100) : 100}%).${late ? ` ${late} went in late.` : ""}${away ? ` ${away} were missed on days ${me.first} was away and done later.` : ""} ${S.esc(top[0])} gives the most homework (${top[1]}).${unread ? ` <button type="button" class="link-btn" data-hn="notices">${unread} notice${unread === 1 ? "" : "s"} still to read</button>.` : ""}`);
-    const hw = [...all].filter((h) => f === "all" || (f === "done") === h.done).sort((a, b) => a.done - b.done || (a.due < b.due ? -1 : 1));
-    S.$("#hw").innerHTML = !hw.length ? `<p class="chart-empty">${f === "done" ? "Nothing marked done yet." : "All done. Nothing left to do."}</p>` : hw.map((h) => { const n = Math.round((new Date(h.due + "T00:00") - S.today) / 864e5), when = n <= 0 ? "Due today" : n === 1 ? "Due tomorrow" : "Due " + S.fmt(h.due, { weekday: "long", day: "numeric", month: "short" });
-      return `<div class="hn-item${h.done ? " done" : ""}${!h.done && n <= 1 ? " soon" : ""}">
-      <div class="hn-b"><div class="hn-pills"><span class="hn-subj">${S.esc(h.subj)}</span>${h.fresh ? '<span class="pill red">New</span>' : ""}<span class="hn-when">${h.done ? "Done" : when}</span></div>
+    const item = (h) => { const n = Math.round((new Date(h.due + "T00:00") - S.today) / 864e5), when = n < 0 ? "Late" : n === 0 ? "Due today" : n === 1 ? "Due tomorrow" : "Due " + S.fmt(h.due, { weekday: "long", day: "numeric", month: "short" });
+      return `<div class="card hn-item${h.done ? " done" : ""}${!h.done && n <= 1 ? " soon" : ""}">
+      <div class="hn-b"><div class="hn-pills"><span class="hn-subj">${S.esc(h.subj)}</span><span class="hn-when">${h.done ? "Done" : when}</span></div>
       <h3>${S.esc(h.title)}</h3><div class="hn-d">${S.rich(h.detail)}</div><small>From ${S.esc(h.by)}</small></div>
-      <label class="hn-done"><input type="checkbox" data-hw="${h.id}" ${h.done ? "checked" : ""} class="sr-only" />${h.done ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done' : "Mark as done"}</label></div>`; }).join("");
+      <label class="hn-done"><input type="checkbox" data-hw="${h.id}" ${h.done ? "checked" : ""} class="sr-only" />${h.done ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Done' : "Mark as done"}</label></div>`; };
+    S.$("#hw").innerHTML = pend.length ? pend.map(item).join("") : `<div class="card sv-todo clear"><span class="sv-ok">${S.easy.TICK}</span><div><h2>All done</h2><p>No homework left for ${me.first}.</p></div></div>`;
+    S.$("#hw-done").innerHTML = all.filter((h) => h.done).map(item).join("");
+    S.$("#hw-df").hidden = !done; S.$("#hw-dn").textContent = `${done} finished`;
     renderHwCal();
   }
 
@@ -888,7 +811,7 @@
   S.$("#hc-prev").addEventListener("click", () => { hcMonth = new Date(hcMonth.getFullYear(), hcMonth.getMonth() - 1, 1); hcDay = null; renderHwCal(); });
   S.$("#hc-next").addEventListener("click", () => { hcMonth = new Date(hcMonth.getFullYear(), hcMonth.getMonth() + 1, 1); hcDay = null; renderHwCal(); });
   S.$("#hn-sum").addEventListener("click", (e) => { const b = e.target.closest("[data-hn]"); if (b) S.go("homework/" + (b.dataset.hn === "notices" ? "notices" : "hw")); });
-  S.$("#hw").addEventListener("change", (e) => { const id = e.target.dataset.hw; const h = S.cs.homework.find((x) => x.id === id); if (!h) return; h.done = e.target.checked; h.fresh = false; S.save(); renderHomework(); renderHome(); });
+  S.$('[data-view="homework"]').addEventListener("change", (e) => { const id = e.target.dataset.hw; if (!id) return; const h = S.cs.homework.find((x) => x.id === id); if (!h) return; h.done = e.target.checked; h.fresh = false; S.save(); renderHomework(); renderHome(); S.toast(h.done ? `${h.subj} homework marked as done` : `${h.subj} homework is back on the list`, { done: h.done }); });
 
   // Marks a teacher has published at this stage, subject by subject.
   const published = () => S.subjects.map((k) => { const e = S.entry(S.focusKey, k); return e.published && e.marks[me.roll] != null && !isNaN(+e.marks[me.roll]) ? [k, e.marks[me.roll]] : null; }).filter(Boolean);
@@ -904,8 +827,8 @@
   function renderResults() {
     // The start of the session: no exams yet, so the results cards stay away (the session's exams list is shown instead).
     // (style, not hidden: the grid's own display would override the attribute)
-    document.querySelectorAll(".res-glance, .res-more").forEach((el) => (el.style.display = exam ? "" : "none"));
-    if (!exam) { renderPhaseResults(); renderResSwitch(); return; }
+    S.$("#res-morewrap").hidden = !exam;
+    if (!exam) { S.$("#res-card").innerHTML = ""; renderPhaseResults(); renderResSwitch(); return; }
     const marks = me[exam];
     S.$("#res-title").textContent = S.vt.res === "change" && P ? `${L(P)} to ${L(C).toLowerCase()} · change by subject` : L(exam) + " · marks by subject (%)";
     // Against the class: the class average (ring) to the child's mark (dot), on CBSE's grade bands.
@@ -954,7 +877,7 @@
     const weak = S.subjects.map((x) => ({ x, gap: clsCur(x) - me[C][x] })).sort((a, b) => b.gap - a.gap)[0];
     const lifted = weak.gap > 0 ? Math.round(S.subjects.reduce((a, x) => a + (x === weak.x ? clsCur(x) : me[C][x]), 0) / S.subjects.length) : null;
     const lift = lifted !== null && lifted > S.avgOf(me[C]) ? ` Bringing ${weak.x} up to the class average would lift ${me.first}'s overall from ${S.avgOf(me[C])}% to <b>${lifted}%</b>.` : "";
-    const tail = S.PHASE === "end" ? " The report card is given out at the PTM on Saturday, 27 March." : " Bring this up at the PTM on Saturday, 31 October.";
+    const tail = S.PHASE === "end" ? " The report card is given out at the PTM on Saturday, 27 March." : (S.nextPtm() ? ` Bring this up at the PTM on ${S.fmt(S.nextPtm().date, { weekday: "long", day: "numeric", month: "long" })}.` : "");
     if (P) {
       const up = [...S.subjects].sort((a, b) => (me[C][b] - me[P][b]) - (me[C][a] - me[P][a]))[0], d = me[C][up] - me[P][up];
       S.$("#res-ai").innerHTML = `${me.first}'s strongest subject is <b>${best}</b> (${me[C][best]}%). The biggest ${d >= 0 ? "improvement" : "change"} since the ${L(P).toLowerCase()} is in <b>${up}</b> (${d >= 0 ? "+" : "−"}${Math.abs(d)} points). ` +
@@ -966,6 +889,7 @@
       return `<div class="status ok" style="margin-bottom:16px"><span class="sq green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></span><div><b>New: ${S.ENTRY.name} · ${k} — ${v} / ${S.ENTRY.max}</b><span>Published by ${S.esc(S.ttTeachers[k] || "the teacher")} · class average ${(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1)} / ${S.ENTRY.max}</span></div></div>`;
     }).join("");
     renderPhaseResults(); renderResX(); renderResSwitch();
+    S.resultCard(S.$("#res-card"), me, { foot: S.PHASE === "end" ? "" : `<button class="btn btn-ghost" type="button" data-rc>See the report card</button>` });
     S.renderJourney(S.$("#sj"), me);
   }
 
@@ -1073,17 +997,19 @@
   document.addEventListener("click", (e) => { const b = e.target.closest("[data-ack]"); if (!b) return; S.ack(b.dataset.ack, me.key); if (!S.state.readNotes.includes("nt-" + b.dataset.ack)) S.state.readNotes.push("nt-" + b.dataset.ack); S.save(); renderNotices(); renderNotes(); renderHomework(); S.landed(S.$(`[data-ack-row="${b.dataset.ack}"]`)); S.toast("Marked as read. The school can see it.", { done: true }); });
   // A notice counts as seen once the parent marks it read (or ticks "I've read this" on an important one).
   const ntSeen = (n) => S.state.readNotes.includes("nt-" + n.id) || !!S.ackOf(n.id, me.key);
-  const ntUnread = () => S.noticesFor(me).filter((n) => !ntSeen(n));
+  const ntUnread = () => S.noticesFor(me).filter((n) => n.date >= S.todayKey && !ntSeen(n)); // past ones no longer ask to be read
   const markRead = (ids) => { S.noticesFor(me).filter((n) => ids.includes(n.id) && S.levelOf(n) === "high" && !S.ackOf(n.id, me.key)).forEach((n) => S.ack(n.id, me.key)); S.state.readNotes = [...new Set([...S.state.readNotes, ...ids.map((id) => "nt-" + id)])]; S.save(); renderNotices(); renderNotes(); renderHomework(); };
   function renderNotices() {
-    const rank = { high: 0, medium: 1, low: 2 }, mine = S.noticesFor(me), all = mine.filter((n) => !ntLv || S.levelOf(n) === ntLv);
-    const up = all.filter((n) => n.date >= S.todayKey).sort((a, b) => ntSeen(a) - ntSeen(b) || rank[S.levelOf(a)] - rank[S.levelOf(b)] || (a.date < b.date ? -1 : 1));
-    const past = all.filter((n) => n.date < S.todayKey).sort((a, b) => ntSeen(a) - ntSeen(b) || (a.date < b.date ? 1 : -1));
-    const card = (n, old) => { const nw = !ntSeen(n), hi = S.levelOf(n) === "high";
-      return `<article class="nt lv-${S.levelOf(n)}${old ? " old" : ""}${nw ? " unread" : ""}" data-ack-row="${n.id}"><div class="nt-top">${nw ? '<span class="nt-new">New</span>' : ""}${S.levelBadge(n)}<span class="pill">${S.esc(n.tag)}</span><time datetime="${n.date}">${S.fmt(n.date, { weekday: "short", day: "numeric", month: "short" })}</time></div><h3>${S.esc(n.title)}</h3><p>${S.esc(n.text)}</p>${S.isEveryone(n) ? "" : `<span class="nt-for">${FOR}For ${S.esc(S.audienceText(n))}</span>`}${nw ? `<button class="btn btn-primary btn-sm nt-ack" type="button" ${hi ? `data-ack="${n.id}"` : `data-nt-read="${n.id}"`}>Mark as read</button>` : hi && S.ackOf(n.id, me.key) ? ackBtn(n) : `<p class="nt-ack done">${TICK_S}Read</p>`}</article>`; };
-    S.paint(S.$("#nt-feed"), (up.length ? up.map((n) => card(n)).join("") : `<p class="chart-empty">No ${ntLv ? S.LEVELS[ntLv].label.toLowerCase() + "-importance " : ""}notices coming up.</p>`) + (past.length ? `<h3 class="nt-sep">Earlier</h3>` + past.map((n) => card(n, true)).join("") : ""));
+    const rank = { high: 0, medium: 1, low: 2 }, mine = S.noticesFor(me);
+    const up = mine.filter((n) => n.date >= S.todayKey).sort((a, b) => ntSeen(a) - ntSeen(b) || rank[S.levelOf(a)] - rank[S.levelOf(b)] || (a.date < b.date ? -1 : 1));
+    const past = mine.filter((n) => n.date < S.todayKey && (!ntLv || S.levelOf(n) === ntLv)).sort((a, b) => (a.date < b.date ? 1 : -1));
+    const card = (n, old) => { const nw = !old && !ntSeen(n), hi = S.levelOf(n) === "high";
+      return `<article class="nt card lv-${S.levelOf(n)}${old ? " old" : ""}${nw ? " unread" : ""}" data-ack-row="${n.id}"><div class="nt-top"><time datetime="${n.date}">${S.fmt(n.date, { weekday: "short", day: "numeric", month: "short" })}</time>${hi ? '<span class="pill red">Important</span>' : ""}</div><h3>${S.esc(n.title)}</h3><p>${S.esc(n.text)}</p>${old ? "" : nw ? `<button class="btn ${hi ? "btn-primary" : "btn-ghost"} nt-ack" type="button" ${hi ? `data-ack="${n.id}"` : `data-nt-read="${n.id}"`}>${hi ? "I've read this" : "Mark as read"}</button>` : hi && S.ackOf(n.id, me.key) ? ackBtn(n) : `<p class="nt-ack done">${TICK_S}Read</p>`}</article>`; };
+    S.paint(S.$("#nt-feed"), up.length ? up.map((n) => card(n)).join("") : `<div class="card sv-todo clear"><span class="sv-ok">${S.easy.TICK}</span><div><h2>No new notices</h2><p>The school's next notice will show here.</p></div></div>`);
+    S.paint(S.$("#nt-old"), past.length ? past.map((n) => card(n, true)).join("") : `<p class="muted">None to show.</p>`);
+    const nPast = mine.filter((n) => n.date < S.todayKey).length; S.$("#nt-oldf").hidden = !nPast; S.$("#nt-oldn").textContent = `${nPast} this session`;
     const hi = mine.filter((n) => n.date >= S.todayKey && S.levelOf(n) === "high").length, un = ntUnread().length;
-    S.$("#nt-count").textContent = un ? `${un} new to read` : `All read · ${mine.filter((n) => n.date >= S.todayKey).length} coming up${hi ? ` · ${hi} high` : ""}`;
+    S.$("#nt-count").textContent = un ? `${un} new to read` : (up.length ? "All read" : "");
     S.$("#nt-count").classList.toggle("nt-un", !!un);
     S.$("#nt-all-read").hidden = !un;
     // The switch: a ring of notices read, the unread count inside it, pulsing until none is left.
@@ -1193,11 +1119,10 @@
     // The hero: what needs paying now, or that everything declared is paid.
     if (due) {
       const left = dl(due.due), p = Math.max(4, Math.min(100, (1 - left / NOTICE_DAYS) * 100)), tone = left < 0 ? "late" : left <= 7 ? "soon" : "ok";
-      S.$("#fee-due").innerHTML = `<div class="card fh fh-${tone}"><span class="fh-ring" style="--p:${p}"><span><b>${left < 0 ? -left : left}</b><small>${left < 0 ? "days late" : left === 0 ? "today" : left === 1 ? "day left" : "days left"}</small></span></span>
-        <div class="fh-t"><span class="fh-k">${S.esc(q(due)[0])} · ${S.esc(q(due)[1])} · due ${S.fmt(due.due, { weekday: "long", day: "numeric", month: "long" })}</span><div class="fh-amt">${S.rupee(due.amount)}</div><p>${left < 0 ? `This instalment is overdue. Paying today keeps ${me.first}'s record clear.` : early === paid.length && paid.length ? `Every instalment so far was paid on time. Paying by ${S.fmt(due.due, { day: "numeric", month: "short" })} keeps it that way.` : `Pay by ${S.fmt(due.due, { day: "numeric", month: "short" })}. A reminder comes 7 days and 1 day before.`}</p></div>
-        <button class="btn btn-primary" id="pay-btn">Pay now by UPI</button></div>`;
+      S.$("#fee-due").innerHTML = `<div class="card sv-pay ${tone}"><div><span>${S.esc(q(due)[0])} fee · ${S.esc(q(due)[1])}</span><b>${S.rupee(due.amount)}</b><p>${left < 0 ? `Was due on ${S.fmt(due.due, { day: "numeric", month: "long" })}` : `Pay by ${S.fmt(due.due, { weekday: "long", day: "numeric", month: "long" })}`} <em>${left < 0 ? `${-left} day${left === -1 ? "" : "s"} late` : left === 0 ? "Today" : left === 1 ? "Tomorrow" : `${left} days left`}</em></p></div>
+        <button class="btn btn-primary" id="pay-btn">Pay now</button></div>`;
     } else {
-      S.$("#fee-due").innerHTML = `<div class="card fh fh-clear"><span class="fh-ring" style="--p:100"><span>${tick}</span></span><div class="fh-t"><span class="fh-k">Nothing to pay right now</span><div class="fh-amt">All paid</div><p>Every fee the school has declared is paid.${nx ? ` The next notice is expected around ${S.fmt(nxNotice, { day: "numeric", month: "long" })}.` : ""}</p></div></div>`;
+      S.$("#fee-due").innerHTML = `<div class="card sv-todo clear"><span class="sv-ok">${S.easy.TICK}</span><div><h2>Nothing to pay</h2><p>All fees so far are paid.${nx ? ` The next notice comes around ${S.fmt(nxNotice, { day: "numeric", month: "long" })}.` : ""}</p></div></div>`;
     }
     // Status tiles.
     const lastP = paid[paid.length - 1];
@@ -1210,8 +1135,8 @@
     // Timeline of declared instalments, then a quiet placeholder for what is not declared yet.
     S.paint(S.$("#fee-tl"), `<ol class="fdl">` + fl.map((f) => {
       const left = dl(f.due), st = f.paid ? (f.paid <= f.due ? `Paid ${S.fmt(f.paid)} · ${dd(f.due, f.paid) ? `${dd(f.due, f.paid)} days early` : "on the day"}` : `Paid ${S.fmt(f.paid)} · ${dd(f.paid, f.due)} days late`) : left < 0 ? "Overdue" : left === 0 ? "Due today" : `Due in ${left} day${left > 1 ? "s" : ""}`;
-      return `<li class="${f.paid ? "paid" : "due"}"><span class="nd">${f.paid ? tick : "₹"}</span><span class="fdl-t"><b>${S.esc(q(f)[0])}</b><span>${S.esc(q(f)[1])} · due ${S.fmt(f.due, { day: "numeric", month: "short" })}</span></span><span class="fdl-r"><b>${S.rupee(f.amount)}</b><small>${st}</small></span></li>`;
-    }).join("") + (nx ? `<li class="later"><span class="nd">…</span><span class="fdl-t"><b>${later.map((f) => S.esc(q(f)[0])).join(", ")}</b><span>Not declared yet. The school sends the amount about a month before it's due; it can include other charges.</span></span></li>` : "") + `</ol>`);
+      return `<li class="${f.paid ? "paid" : "due"}"><span class="nd">${f.paid ? tick : "₹"}</span><span class="fdl-t"><b>${S.esc(q(f)[0])}</b><span>${st}</span></span><span class="fdl-r"><b>${S.rupee(f.amount)}</b>${f.paid ? `<button class="link-btn" type="button" data-receipt="${all.indexOf(f)}">Receipt</button>` : `<small>${left < 0 ? "Late" : "To pay"}</small>`}</span></li>`;
+    }).join("") + (nx ? `<li class="later"><span class="nd">…</span><span class="fdl-t"><b>${later.map((f) => S.esc(q(f)[0])).join(", ")}</b><span>The school sends the amount about a month before it's due.</span></span></li>` : "") + `</ol>`);
     S.$("#fee-tbl").innerHTML = `<thead><tr><th>Instalment</th><th>Due date</th><th class="num">Amount</th><th>Status</th><th></th></tr></thead><tbody>` + fl.map((f) => { const i = all.indexOf(f); return `<tr><td>${f.q}</td><td>${S.fmt(f.due, { day: "numeric", month: "short", year: "numeric" })}</td><td class="num">${S.rupee(f.amount)}</td><td>${f.paid ? `<span class="pill green">Paid ${S.fmt(f.paid)}</span>` : `<span class="pill ${dl(f.due) < 0 ? "red" : "warn"}">Due ${S.fmt(f.due)}</span>`}</td><td>${f.paid ? `<button class="link-btn" type="button" data-receipt="${i}">Receipt</button>` : ""}</td></tr>`; }).join("") + `</tbody>`;
     // How early each declared instalment was paid: one bar per instalment, the due date as the line.
     const rows = fl.map((f) => ({ f, d: f.paid ? dd(f.due, f.paid) : -Math.max(0, -dl(f.due)), open: !f.paid })), mx = Math.max(10, ...rows.map((r) => Math.abs(r.d)));
@@ -1352,6 +1277,7 @@
     const fs = myForms(), toSign = fs.filter((f) => !S.formAnswer(f, me.roll)).length;
     ring("forms", fs.length ? ((fs.length - toSign) / fs.length) * 100 : 100, toSign || "✓", toSign ? `${toSign} to sign` : "All signed");
     const n = S.nextPtm(), on = n && S.noticeFor(n, me), tc = on ? new Set([S.teacher.name, ...me.sec.subjects.map((x) => S.ttTeachers[x]).filter(Boolean)]).size : 0, bk = on ? S.ptmOfKid(n.date, me.key).length : 0;
+    S.$("#ms-ptm").dataset.wait = on && daysTo(n.date) <= 21 && !bk ? "1" : "0"; // a number only when it's time to book
     ring("ptm", tc ? (bk / tc) * 100 : 0, !on ? "–" : bk >= tc ? "✓" : tc - bk, !on ? "None planned" : bk >= tc ? `All booked, ${S.fmt(n.date, { day: "numeric", month: "short" })}` : `${tc - bk} to book by ${S.fmt(n.date, { day: "numeric", month: "short" })}`);
   }
   document.addEventListener("change", async (e) => {
@@ -1377,18 +1303,6 @@
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'
   });
   const short = (k) => S.fmt(k, { weekday: "short", day: "numeric", month: "short" });
-  // What's on at school right now, in a few words.
-  function nowLine() {
-    const real = new Date(); real.setHours(0, 0, 0, 0);
-    const list = S.timetable[S.today.getDay()] || [], live = real.getTime() === S.today.getTime() && list.length && !S.HOLIDAYS[S.todayKey];
-    if (!live) { const d = S.nextSchoolDay(S.today, 1), l = S.timetable[d.getDay()]; return `${S.fmt(d, { weekday: "long" })} starts with ${l[0]}`; }
-    const m = new Date().getHours() * 60 + new Date().getMinutes(), t1 = mins(ENDS[list.length - 1]);
-    const cur = list.findIndex((x, p) => m >= mins(S.periodTimes[p]) && m < mins(ENDS[p]));
-    if (cur >= 0) return `${list[cur]} now, until ${ENDS[cur]}`;
-    if (m < mins(S.periodTimes[0])) return `Starts with ${list[0]} at 8:00`;
-    if (m < t1) return `Break, then ${list[4]}`;
-    return "School's over for today";
-  }
   function renderHub() {
     const pend = S.cs.homework.filter((h) => !h.done), fee = declared().find((f) => !f.paid), N = [];
     S.formsFor(me.sec.key).filter((x) => !S.formAnswer(x, me.roll)).forEach((x) => N.push({ d: x.due, tone: "red", icon: PI.lock, t: `Sign: ${S.esc(x.title)}`, sub: "Only a parent can sign; it asks for your PIN", when: "Due " + short(x.due), act: "Sign", go: "messages/forms" }));
@@ -1403,33 +1317,21 @@
     if (unread) N.push({ d: S.todayKey, tone: "royal", icon: NI.msg, t: `${unread === 1 ? "A new message" : unread + " new messages"} from ${S.esc(S.teacher.name)}`, sub: "Class teacher", when: "Today", act: "Read", go: "messages" });
     N.sort((a, b) => (a.d < b.d ? -1 : 1));
     S.setNeeds(N, { empty: "Nothing needs you today." });
-    // The same list as a tag at the top of the sheet, like the website's admissions tag: what's waiting, one tap to see it.
-    const VERB = { Sign: "sign a form", Pay: "pay the fee", Book: "book the PTM", Read: "read", Datesheet: "check the datesheet", See: "see homework" };
-    const firsts = [...new Set(N.map((x) => VERB[x.act] || x.act.toLowerCase()))].slice(0, 2).join(", ");
-    S.paint(S.$("#need-tag"), N.length
-      ? `<button type="button" class="need-tag" data-open-needs><i class="live" aria-hidden="true"></i><span class="nt-t"><b>${N.length} thing${N.length === 1 ? "" : "s"}</b> need${N.length === 1 ? "s" : ""} you<span class="nt-x">: ${firsts}${N.length > 2 ? "…" : ""}</span></span><span class="nt-go">See all<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>`
-      : `<span class="need-tag ok"><i class="live" aria-hidden="true"></i><span class="nt-t"><b>All caught up.</b> Nothing needs you today.</span></span>`);
+    S.todo(S.$("#sv-todo"), N, { empty: `Nothing is waiting for you.` });
 
     const pct = S.attendancePct(me.roll), avg = S.avgOf(me[C]), ex = myExams().length;
     const nts = S.noticesFor(me).filter((n) => n.date >= S.todayKey), hi = nts.filter((n) => S.levelOf(n) === "high" && !S.ackOf(n.id, me.key)).length;
     const toSign = S.formsFor(me.sec.key).filter((x) => !S.formAnswer(x, me.roll)).length, rem = S.remarksFor(me.sec.key, me.roll, false).length;
     const booked = ptm && S.noticeFor(ptm, me) ? S.ptmOfKid(ptm.date, me.key) : [];
     const next = f && f.mode !== "ts" ? ` · ${S.esc(f.e.name)} ${daysTo(f.e.papers[G][0].date) > 0 ? "in " + daysTo(f.e.papers[G][0].date) + " days" : "on now"}` : "";
-    // Richer daily tiles: the days behind the attendance figure, homework due dates, the change since the last exam, and how much of the year's fees is paid.
-    const days = sessionDays(), away = days.filter((k) => ["A", "L"].includes(S.statusOn(me.roll, k))).length, mos = monthsOf();
-    const attSide = `<span class="pg-spark" title="Month by month">${S.miniBars(mos.map((r) => r.me), { lo: 60, hi: 100, ref: 75 })}</span>`;
-    const hwFoot = pend.length ? `<span class="pg-chips">${pend.slice(0, 3).map((h) => `<span class="pg-chip${daysTo(h.due) <= 1 ? " soon" : ""}">${S.esc(SHORT[h.subj] || h.subj)} · ${daysTo(h.due) === 0 ? "today" : daysTo(h.due) === 1 ? "tomorrow" : S.fmt(h.due, { day: "numeric", month: "short" })}</span>`).join("")}</span>` : "";
-    const pAvg = P && me[P] ? S.avgOf(me[P]) : null, dAvg = pAvg === null ? null : Math.round((avg - pAvg) * 10) / 10;
-    const resSide = dAvg === null ? "" : `<span class="pg-delta ${dAvg >= 0 ? "up" : "down"}">${dAvg >= 0 ? "▲" : "▼"} ${Math.abs(dAvg)}<small>since ${S.esc(L(P))}</small></span>`;
-    const rows = C ? S.subjects.map((x) => ({ x, v: me[C][x] })).sort((a, b) => b.v - a.v) : [], nm = (x) => SHORT[x] || x;
-    const allF = declared(), paidAmt = allF.filter((x) => x.paid).reduce((a, x) => a + x.amount, 0), totAmt = allF.reduce((a, x) => a + x.amount, 0), fd = fee ? daysTo(fee.due) : 0;
-    S.paint(S.$("#hub-tiles"), S.tilesHTML([
-      { go: "timetable", icon: I.timetable, tone: "teal", name: "Today, Bus and Timetable", line: R && busNow().live ? `${S.esc(R.bus)} · ${S.esc(busNow().line)}` : nowLine(), flag: !!R && ["soon", "here"].includes(busNow().state) },
-      { go: "attendance", icon: I.attendance, tone: "green", name: "Attendance", line: `Present this session · ${away ? `${away} day${away === 1 ? "" : "s"} missed of ${days.length}` : `not a day missed in ${days.length}`}`, flag: pct < 85, m: pct, main: true, big: pct, unit: "%", side: mos.length > 1 ? attSide : "" },
-      { go: "homework", icon: I.homework, tone: "royal", name: "Homework and Notices", line: `${hi ? `${hi} important notice${hi === 1 ? "" : "s"} to read` : nts.length ? `${nts.length} notice${nts.length === 1 ? "" : "s"} coming up` : "No new notices"}<span class="pg-sub">${pend.length ? `Homework: ${S.cs.homework.length - pend.length} of ${S.cs.homework.length} done · due next:` : "Homework all done"}</span>`, flag: hi > 0, count: S.cs.homework.filter((h) => h.fresh && !h.done).length, main: true, big: pend.length, unit: " to do", m: S.cs.homework.length ? ((S.cs.homework.length - pend.length) / S.cs.homework.length) * 100 : null, foot: hwFoot },
-      !C ? { go: "results", icon: I.results, tone: "accent", name: ex ? "Exams and results" : "Results", line: `No exams yet${next}<span class="pg-sub">Marks show here after each exam</span>` } : { go: "results", icon: I.results, tone: "accent", name: ex ? "Exams and results" : "Results", line: `${L(C)}${next}<br />Best in ${S.esc(nm(rows[0].x))} · most to gain in ${S.esc(nm(rows[rows.length - 1].x))}`.replace("<br />", "<span class=\"pg-sub\">") + "</span>", m: avg, main: true, big: avg, unit: "%", side: resSide },
-      { go: "fees", icon: I.fees, tone: "gold", name: "Fees", main: true, big: fee ? S.rupee(fee.amount) : "Paid", line: fee ? `Due ${S.fmt(fee.due, { day: "numeric", month: "long" })} · ${fd < 0 ? `${-fd} day${fd === -1 ? "" : "s"} overdue` : fd === 0 ? "today" : `in ${fd} day${fd === 1 ? "" : "s"}`}<span class="pg-sub">${S.rupee(paidAmt)} of ${S.rupee(totAmt)} declared, paid</span>` : `${S.rupee(paidAmt)} of ${S.rupee(totAmt)} declared, paid`, flag: fee && fd <= 14, m: totAmt ? (paidAmt / totAmt) * 100 : null },
-      { go: "messages", icon: I.messages, tone: "royal", name: "Messages, Forms and Meetings", line: `${toSign ? `${toSign} form${toSign === 1 ? "" : "s"} to sign` : unread ? `${unread} new from ${S.esc(S.teacher.name)}` : `Chat with ${S.esc(S.teacher.name)}`}<span class="pg-sub">${unread && toSign ? `${unread} new message${unread === 1 ? "" : "s"} · ` : ""}${rem ? `${rem} remark${rem === 1 ? "" : "s"} · ` : ""}meeting: ${!ptm || !S.noticeFor(ptm, me) ? "none planned yet" : booked.length ? `${booked.length} time${booked.length === 1 ? "" : "s"} booked, ${S.fmt(ptm.date)}` : `book times for ${S.fmt(ptm.date)}`}</span>`, count: unread, flag: toSign > 0 },
+    const fd = fee ? daysTo(fee.due) : 0, last = C ? S.journey(me, { noCls: true }).nodes.filter((n) => n.overall != null).pop() : null; // the newest result, whatever the exam
+    S.paint(S.$("#hub-tiles"), S.bigTiles([
+      { go: "attendance", icon: I.attendance, tone: "green", name: "Attendance", line: `<b>${Math.round(pct)}%</b> this year`, flag: pct < 85 },
+      { go: "homework", icon: I.homework, tone: "royal", name: "Homework", line: pend.length ? `<b>${pend.length}</b> to do` : hi ? "Notice to read" : "All done", count: pend.length },
+      { go: "results", icon: I.results, tone: "accent", name: "Results", line: !last ? "No exams yet" : `${S.esc(last.name.replace(/ exams?$/i, ""))}: <b>${last.overall}%</b>` },
+      { go: "messages", icon: I.messages, tone: "teal", name: "Messages", line: unread ? `<b>${unread}</b> new` : toSign ? `<b>${toSign}</b> form${toSign === 1 ? "" : "s"} to sign` : "Teachers and school", count: unread + toSign },
+      { go: "timetable", icon: I.timetable, tone: "slate", name: R ? "Timetable and Bus" : "Timetable", line: R && busNow().live ? "Bus is on its way" : "Classes, day by day" },
+      { go: "fees", icon: I.fees, tone: "gold", name: "Fees", line: fee ? `<b>${S.rupee(fee.amount)}</b> ${fd < 0 ? "is late" : `by ${S.fmt(fee.due, { day: "numeric", month: "short" })}`}` : "All paid", flag: fee && fd <= 7 }
     ]));
   }
 
@@ -1462,19 +1364,10 @@
     const clsPct = Math.round(S.students.reduce((a, s) => a + S.attendancePct(s.roll), 0) / S.students.length * 10) / 10, vs = Math.round((pct - clsPct) * 10) / 10;
     const mine = S.cs.leaves.filter((l) => l.roll == null || l.roll === me.roll), open = mine.filter((l) => l.status === "Waiting" || (l.to || l.from) >= S.todayKey);
     const tone = pct >= 90 ? "good" : pct >= 75 ? "watch" : "low";
-    S.paint(S.$("#att-hero"), `
-      <div class="ah-ring" style="--tone:${pct >= 85 ? "var(--green)" : "var(--warn)"};--ahoff:${(2 * Math.PI * 50 * (1 - Math.min(100, pct) / 100)).toFixed(1)}">${S.ring(pct, { size: 112, w: 10, tone: pct >= 85 ? "var(--green)" : "var(--warn)", mark: 75, label: `${pct}% this session; CBSE minimum 75%` })}<div class="ah-pct"><b>${pct}<small>%</small></b><span>this session</span></div></div>
-      <div class="ah-txt">
-        <span class="pill ${tone === "good" ? "green" : "warn"}">${tone === "good" ? "Well above" : tone === "watch" ? "Above" : "Below"} CBSE's 75%</span>
-        <p class="ah-read">${attRead(pct, days.filter((k) => ["A", "L"].includes(S.statusOn(me.roll, k))).map((k) => [k, S.statusOn(me.roll, k)]))}</p>
-        ${open.map((l) => `<p class="ah-lv"><i></i>Leave request, ${S.fmt(l.from, { day: "numeric", month: "short" })}${l.to && l.to !== l.from ? " to " + S.fmt(l.to, { day: "numeric", month: "short" }) : ""}: <b>${S.esc(l.status)}</b> · ${S.esc(l.why)}</p>`).join("")}
-      </div>
-      <div class="ah-tiles">
-        <div class="P"><b>${P}<small>/${days.length}</small></b><span>days present</span></div>
-        <div class="A"><b>${A}</b><span>${A === 1 ? "day" : "days"} absent</span></div>
-        <div class="L"><b>${L}</b><span>${L === 1 ? "day" : "days"} on leave</span></div>
-        <div><b>${clsPct}<small>%</small></b><span>class average; ${me.first} is ${vs === 0 ? "level" : `${Math.abs(vs)} ${Math.abs(vs) === 1 ? "point" : "points"} ${vs > 0 ? "above" : "below"}`}</span></div>
-      </div>`);
+    S.paint(S.$("#att-hero"), `<div class="sv-big">${S.ringHTML(pct, { tone: pct >= 85 ? "var(--green)" : "var(--gold)", text: `${Math.round(pct)}%` })}<div><h2>Present ${P} of ${days.length} days</h2><p class="sv-word" style="--c:var(--${tone === "good" ? "green" : tone === "watch" ? "gold" : "accent"})">${tone === "good" ? "Very good" : tone === "watch" ? "Fine" : "Too low"}</p><p class="sv-vs">${tone === "low" ? "Below" : "Above"} the 75% CBSE asks for</p></div></div>
+      <div class="sv-three"><div style="--c:var(--green)"><b>${P}</b><span>Present</span></div><div style="--c:var(--accent)"><b>${A}</b><span>Absent</span></div><div style="--c:var(--gold)"><b>${L}</b><span>On leave</span></div></div>
+      ${open.map((l) => `<p class="ah-lv"><i></i>Leave, ${S.fmt(l.from, { day: "numeric", month: "short" })}${l.to && l.to !== l.from ? " to " + S.fmt(l.to, { day: "numeric", month: "short" }) : ""}: <b>${S.esc(l.status === "Waiting" ? "waiting for the teacher" : l.status)}</b></p>`).join("")}`);
+    S.paint(S.$("#att-cls"), `The class average is <b>${clsPct}%</b>; ${me.first} is ${vs === 0 ? "level with it" : `${Math.abs(vs)} ${Math.abs(vs) === 1 ? "point" : "points"} ${vs > 0 ? "above" : "below"} it`}. ${attRead(pct, days.filter((k) => ["A", "L"].includes(S.statusOn(me.roll, k))).map((k) => [k, S.statusOn(me.roll, k)]))}`);
     // Every month of the session laid out by date, 1 to 31; days without school are greyed.
     const ml = [], pm = Object.fromEntries(months.map((r) => [r.m, r]));
     for (let d = new Date(days[0].slice(0, 7) + "-01T00:00"); S.iso(d).slice(0, 7) <= S.todayKey.slice(0, 7); d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) ml.push(S.iso(d).slice(0, 7));
@@ -1530,12 +1423,12 @@
       key: `<span><i style="background:var(--green)"></i>At or above the class</span><span><i style="background:var(--gold)"></i>Just below</span><span><i style="background:var(--accent)"></i>More than 5 below</span><span><i style="background:var(--ink);width:3px;border-radius:1px"></i>Class average</span>` });
   }
 
-  function renderAll() { renderPivot(); renderHome(); renderBus(); renderAttendance(); renderHomework(); renderResults(); renderExams(); renderNotices(); renderFees(); renderThread(); renderPtm(); renderAttX(); renderResX(); renderHub(); }
+  function renderAll() { renderPivot(); renderTT(); renderHome(); renderBus(); renderAttendance(); renderHomework(); renderResults(); renderExams(); renderNotices(); renderFees(); renderThread(); renderPtm(); renderAttX(); renderResX(); renderHub(); }
   S.vtInit();
   renderAll();
   document.addEventListener("sjs:redraw", renderSession);
   setInterval(renderBus, 3000);
-  setInterval(() => { renderPivot(); renderDay(); }, 60000);
+  setInterval(() => { renderPivot(); renderTT(); renderFacts(); }, 60000);
 
   // Live updates from the teacher's tab
   let lastAtt = JSON.stringify(S.cs.attendance[S.todayKey] || null);
@@ -1549,12 +1442,12 @@
 })();
 </script>
 <script src="js/talk.js?v=2"></script>
-<script src="js/ttschool.js?v=3"></script>
+<script src="js/ttschool.js?v=4"></script>
 <script src="js/select.js?v=4"></script>
 <script src="js/date.js?v=3"></script>
 <script src="js/portal.js?v=1"></script>
-<script src="js/feel.js?v=10"></script>
+<script src="js/feel.js?v=11"></script>
 <script src="js/ease.js?v=7"></script>
-<script src="js/case.js?v=3"></script>
+<script src="js/case.js?v=4"></script>
 </body>
 </html>

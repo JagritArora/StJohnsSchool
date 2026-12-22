@@ -269,7 +269,7 @@
   // School-wide fee collection for the quarter in progress (sample).
   S.FEE_NOW = {
     start: { q: "Q1", pct: 54, got: "₹1.48 Cr", of: "₹2.74 Cr", online: 90, counter: 58, left: "₹1.26 Cr", due: "2026-04-10", families: 1140, upi: 61 },
-    mid: { q: "Q3", pct: 70, got: "₹1.92 Cr", of: "₹2.74 Cr", online: 111, counter: 81, left: "₹0.82 Cr", due: (S.state.fees[2] || {}).due || "2026-10-31", families: 612, upi: 58 },
+    mid: { q: S.state.fees[2] && S.state.fees[2].due === "2026-10-31" ? "Q4" : "Q3", pct: 70, got: "₹1.92 Cr", of: "₹2.74 Cr", online: 111, counter: 81, left: "₹0.82 Cr", due: ((S.state.fees[2] || {}).due === "2026-10-31" ? (S.state.fees[3] || {}).due : (S.state.fees[2] || {}).due) || "2026-10-31", families: 612, upi: 58 },
     end: { q: "Q4", pct: 97, got: "₹2.66 Cr", of: "₹2.74 Cr", online: 168, counter: 98, left: "₹0.08 Cr", due: "2027-01-10", families: 58, upi: 63 }
   }[S.PHASE];
   // Today's attendance across the school, for briefs and assistants.
